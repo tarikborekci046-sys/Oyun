@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a3a2a">
+<meta name="description" content="Tek dokunuşla akıllı hamle yapan klasik solitaire.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Tek El Solitaire · OYUN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff;background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#back{position:fixed;z-index:20;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px);text-decoration:none;color:#fff;font:800 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;padding:10px 13px;border-radius:999px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#mute{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:18px}
+#mute.off{opacity:.5}
+#pause{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 58px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:15px;font-weight:900;display:none}
+body[data-s=play] #pause{display:block}
+body[data-s=play] #back{opacity:.55}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 62px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr.on{display:flex;animation:scrIn .28s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.in{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:auto 0}
+.title{text-align:center;font:900 italic clamp(44px,14vw,76px)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;text-shadow:0 5px 0 rgba(0,0,0,.28),0 0 34px var(--glow)}
+.title b{display:block;color:var(--acc)}
+.sub{text-align:center;font-weight:700;opacity:.86;font-size:15px;line-height:1.4}
+.lbl{font:900 11px system-ui;letter-spacing:.18em;opacity:.7;margin:2px 4px -8px}
+.seg{display:flex;gap:6px;background:rgba(0,0,0,.24);padding:5px;border-radius:16px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;font-weight:900;font-size:15px;letter-spacing:.02em;opacity:.8;min-height:44px}
+.seg button.on{background:#fff;color:var(--ink);opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:14px 18px;border-radius:20px;font:900 20px/1.1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;color:#2a1000;background:linear-gradient(#ffe266,#ff9a1f);box-shadow:0 6px 0 #a85200,0 10px 24px rgba(0,0,0,.25);transition:transform .08s}
+.btn:active,.btn.press{transform:translateY(4px);box-shadow:0 2px 0 #a85200}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:16px;min-height:50px}
+.btn.big{min-height:72px;font-size:24px}
+.btn.g{background:linear-gradient(#5dff9a,#16c060);color:#003a17;box-shadow:0 6px 0 #087a38}
+.btn.r{background:linear-gradient(#ff7a8a,#e02a44);color:#fff;box-shadow:0 6px 0 #8a0a1e}
+.btn.a{background:linear-gradient(#ffe266,#ffb020);color:#3a2200;box-shadow:0 6px 0 #a86a00}
+.btn.g:active{box-shadow:0 2px 0 #087a38}.btn.r:active{box-shadow:0 2px 0 #8a0a1e}.btn.a:active{box-shadow:0 2px 0 #a86a00}
+.btn small{display:block;font-size:12px;opacity:.75;letter-spacing:.08em}
+.btn[disabled]{filter:grayscale(.8);opacity:.5}
+.howto{background:rgba(0,0,0,.2);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;font-weight:600;opacity:.92}
+.howto b{color:var(--acc)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:560px}
+.chip{background:rgba(0,0,0,.25);border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.timer{position:relative;font:900 34px/1 "Trebuchet MS",system-ui,sans-serif;min-width:84px;text-align:center;padding:8px 12px;border-radius:18px;background:rgba(0,0,0,.28);font-feature-settings:"tnum"}
+body.urgent .timer{background:#e02a44;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.tbar{width:100%;max-width:560px;height:8px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden;margin:8px 0 4px}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--acc),#fff);border-radius:9px}
+body.urgent .tbar i{background:linear-gradient(90deg,#ff3a55,#ffb020)}
+.list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:34vh;overflow:auto;padding:2px}
+.it{padding:6px 10px;border-radius:10px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12)}
+.it.ok{background:rgba(40,220,120,.25);box-shadow:inset 0 0 0 2px rgba(80,255,150,.6)}
+.it.no{background:rgba(255,60,90,.25);box-shadow:inset 0 0 0 2px rgba(255,90,110,.7);text-decoration:line-through}
+.it.pas{background:rgba(255,190,40,.18);box-shadow:inset 0 0 0 2px rgba(255,200,60,.5);opacity:.85}
+.it.end{opacity:.55}
+.board{display:flex;gap:10px}
+.team{flex:1;border-radius:18px;padding:12px;background:rgba(0,0,0,.24);text-align:center;position:relative;overflow:hidden}
+.team .n{font:900 13px system-ui;letter-spacing:.16em;opacity:.85}
+.team .s{font:900 40px/1.1 "Trebuchet MS",system-ui,sans-serif}
+.team .p{height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}.team .p i{display:block;height:100%;background:currentColor}
+.team.A{color:#5ae8ff}.team.B{color:#ff7ac0}.team.lead{box-shadow:inset 0 0 0 3px currentColor}
+.team .n,.team .s{color:#fff}
+.big-num{text-align:center;font:900 clamp(64px,22vw,120px)/1 "Trebuchet MS",system-ui,sans-serif;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.rec{align-self:center;background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;font:900 14px system-ui;letter-spacing:.14em;padding:6px 14px;border-radius:999px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,30px);opacity:0;background:rgba(10,5,30,.92);padding:11px 18px;border-radius:999px;font-weight:800;font-size:14px;z-index:40;transition:.25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#pz{position:fixed;inset:0;z-index:25;background:rgba(8,4,24,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#pz.on{display:flex}
+#pz h2{font:900 italic 40px "Trebuchet MS",system-ui}
+.hand-team{text-align:center;font:900 italic clamp(56px,18vw,96px)/.95 "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.hand-team.A{color:#5ae8ff}.hand-team.B{color:#ff7ac0}
+.kick{align-self:center;font:900 12px system-ui;letter-spacing:.2em;background:rgba(0,0,0,.28);padding:7px 14px;border-radius:999px}
+.flash{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center;font:900 italic clamp(48px,16vw,110px) "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:.95}70%{opacity:.8}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== OYUN kart masası (shared DOM card table) ===== */
+body{--felt1:#1f7a4e;--felt2:#0a3322;background:radial-gradient(120% 80% at 50% 40%,var(--felt1),var(--felt2))}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px);z-index:0}
+#game{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);z-index:1}
+body[data-s=play] #game,body[data-s=result] #game{display:flex}
+#fly{position:fixed;inset:0;pointer-events:none;z-index:12}
+.cd{--w:60px;position:relative;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.11);background:linear-gradient(160deg,#fff 0%,#fbf8ef 60%,#efe9da 100%);box-shadow:0 1px 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.28);color:#1d1a2e;flex:none;transition:transform .16s ease,box-shadow .16s,filter .2s,opacity .2s;cursor:pointer;overflow:hidden}
+.cd.red{color:#d3203f}
+.cd .cr{position:absolute;left:7%;top:4%;display:flex;flex-direction:column;align-items:center;width:28%;font:900 calc(var(--w)*.3)/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.06em}
+.cd .cr.t{font-size:calc(var(--w)*.26)}
+.cd .cr svg{width:calc(var(--w)*.2);height:calc(var(--w)*.2);margin-top:calc(var(--w)*.03)}
+.cd .cr.b{left:auto;top:auto;right:7%;bottom:4%;transform:rotate(180deg)}
+.cd .cc{position:absolute;left:22%;right:22%;top:24%;bottom:24%;display:flex;align-items:center;justify-content:center}
+.cd .cc svg{width:78%;height:78%;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
+.cd .cc.ace svg{width:100%;height:100%}
+.cd .cc.f{border:calc(var(--w)*.025) solid currentColor;border-radius:calc(var(--w)*.06);flex-direction:column;background:linear-gradient(currentColor,currentColor) 0 0/100% 18% no-repeat;background-color:rgba(0,0,0,.03)}
+.cd .cc.f b{font:900 calc(var(--w)*.46)/1 Georgia,"Times New Roman",serif;margin-top:12%}
+.cd .cc.f svg{width:46%;height:46%;margin-top:4%}
+.cd .cc.f i{position:absolute;top:1%;font-style:normal;font-size:calc(var(--w)*.1);color:#fff;letter-spacing:.1em}
+.cd.mini .cr.b{display:none}.cd.mini .cr{width:46%;font-size:calc(var(--w)*.38)}.cd.mini .cr svg{width:calc(var(--w)*.28);height:calc(var(--w)*.28)}.cd.mini .cc{left:34%;right:8%;top:42%;bottom:8%}.cd.mini .cc.f b{font-size:calc(var(--w)*.4);margin-top:0}.cd.mini .cc.f svg,.cd.mini .cc.f i{display:none}.cd.mini .cc.f{background:none}
+.cd.back{background:#b0204e;border:calc(var(--w)*.05) solid #fff;color:#fff}
+.cd.back::before{content:'';position:absolute;inset:6%;border-radius:calc(var(--w)*.07);background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 3px,transparent 3px 8px),linear-gradient(#d4336b,#8a1240)}
+.cd.back::after{content:'O';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 calc(var(--w)*.42)/1 "Arial Black",Impact,sans-serif;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cd.back>*{display:none}
+.cd.joker{background:linear-gradient(160deg,#fff,#fff3c4);color:#7a2ab0}
+.cd.joker .jk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 calc(var(--w)*.2)/1.05 "Trebuchet MS",sans-serif;text-align:center;letter-spacing:.04em}
+.cd.joker .jk span{font-size:calc(var(--w)*.5)}
+.cd.hl{box-shadow:0 0 0 calc(var(--w)*.05) #ffd23f,0 0 calc(var(--w)*.3) rgba(255,210,63,.75)}
+.cd.lift{transform:translateY(calc(var(--w)*-.14))}
+.cd.sel{box-shadow:0 0 0 calc(var(--w)*.06) #25e8ff,0 0 calc(var(--w)*.35) rgba(37,232,255,.85);transform:translateY(calc(var(--w)*-.12)) scale(1.04)}
+.cd.dim{filter:brightness(.62) saturate(.55)}
+.cd.ghost{opacity:0}
+.cd.shake{animation:cshake .35s}
+@keyframes cshake{20%,60%{transform:translateX(-6px) rotate(-3deg)}40%,80%{transform:translateX(6px) rotate(3deg)}}
+.slot{width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.11);border:2px dashed rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35);font:900 calc(var(--w)*.34)/1 system-ui;flex:none}
+.hud{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;max-width:560px}
+.pill{background:rgba(0,0,0,.3);border-radius:999px;padding:6px 11px;font:900 12px/1.2 system-ui;letter-spacing:.06em;white-space:nowrap}
+.pill b{color:var(--acc);font-size:14px}
+.banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:14;pointer-events:none;font:900 italic clamp(44px,15vw,96px)/1 "Trebuchet MS",system-ui;color:#ffd23f;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(255,180,40,.7);white-space:nowrap;animation:ban 1.2s ease-out forwards;text-align:center}
+.banner small{display:block;font-size:.32em;font-style:normal;letter-spacing:.14em;color:#fff;margin-top:6px}
+.banner.red{color:#ff5a6e;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(255,60,90,.7)}.banner.cyan{color:#5ae8ff;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(37,232,255,.7)}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{transform:translate(-50%,-50%) scale(1.12);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-62%) scale(1);opacity:0}}
+#res{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(6,4,20,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
+body[data-s=result] #res{display:flex}
+#res .box{width:100%;max-width:420px;background:linear-gradient(#2a1660,#160a38);border-radius:26px;padding:22px 18px 18px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px;text-align:center;animation:pop .45s cubic-bezier(.2,1.5,.4,1);max-height:92vh;overflow:auto}
+#res h2{font:900 italic clamp(34px,10vw,48px)/1 "Trebuchet MS",system-ui;color:#ffd23f;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+#res h2.lose{color:#ff8a9a}
+#res .sc{font:900 clamp(54px,16vw,80px)/1 "Trebuchet MS",system-ui}
+#res .un{font:900 12px system-ui;letter-spacing:.2em;opacity:.7;margin-top:-8px}
+#res .ln{font-size:14px;font-weight:700;opacity:.9;line-height:1.5}
+#res table{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}#res td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.08)}#res td:last-child{text-align:right;color:#ffd23f}
+.who{display:flex;flex-direction:column;align-items:center;gap:3px;font:900 11px system-ui;letter-spacing:.08em}
+.who .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.who.turn .av{box-shadow:0 0 0 3px #ffd23f,0 0 16px rgba(255,210,63,.7);animation:pulse .6s ease-in-out infinite alternate}
+.bub{position:absolute;z-index:13;background:#fff;color:#2a1050;font:900 13px system-ui;padding:6px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;animation:pop .3s;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tbtn{min-height:46px;padding:10px 16px;border-radius:14px;font:900 15px "Trebuchet MS",system-ui;letter-spacing:.04em;background:rgba(0,0,0,.32);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.tbtn:active{transform:translateY(2px)}
+.tbtn.hot{background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;box-shadow:0 4px 0 #a85200}
+.tbtn[disabled]{opacity:.4}
+
+:root{--acc:#7dff9a;--glow:rgba(125,255,154,.5);--ink:#0a3a1a}
+body{--felt1:#1a7a3a;--felt2:#063014}
+#board{position:relative;flex:1;width:100%;max-width:560px;margin-top:8px;touch-action:manipulation}
+#board .cd{position:absolute;transition:left .2s ease,top .2s ease,transform .16s ease,box-shadow .16s}
+#board .cd.mv{z-index:900!important}
+#board .cd.back{cursor:pointer}
+.sl{position:absolute;border-radius:9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);background:rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.28);font:900 22px system-ui}
+.sl svg{width:45%;height:45%;opacity:.35}.sl.tgt{box-shadow:inset 0 0 0 3px #ffd23f,0 0 16px rgba(255,210,63,.6)}
+.bar{display:flex;gap:6px;justify-content:center;width:100%;max-width:560px;padding-top:6px}
+.bar .tbtn{flex:1;padding:8px 4px;font-size:13px;min-height:48px}
+.bar .tbtn.on{background:linear-gradient(#5ae8ff,#1a8ad0);color:#002a3a}
+#bAuto{display:none}#bAuto.go{display:block;background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;animation:pulse .5s ease-in-out infinite alternate}
+.hud .pill b{font-variant-numeric:normal}
+
+</style>
+</head>
+<body data-s="menu">
+<a id="back" href="index.html" aria-label="Ana sayfaya dön">← OYUN</a>
+<button id="mute" aria-label="Sesi aç/kapat">♪</button>
+<section class="scr on" id="menu"><div class="in">
+  <div class="title">TEK EL<b>SOLİTAİRE</b></div>
+  <p class="sub">Klasik Klondike, tek parmakla! Karta dokun, en iyi yere kendisi gitsin.</p>
+  <div class="lbl">ÇEKİŞ</div><div class="seg" id="sDraw"></div>
+  <button class="btn big" id="bStart">▶ DAĞIT</button>
+  <p class="sub" id="mBest"></p>
+  <div class="howto">Tüm kartları renklerine göre <b>A’dan K’ye</b> dört temel yığına diz. Masada kartlar <b>bir küçük ve zıt renk</b> sırayla dizilir; boş sütuna sadece <b>Papaz</b> gelir. Bir karta <b>dokun</b>: önce temele, olmazsa uygun sütuna kendisi gider (ortadaki karta dokunursan altındaki seriyle taşınır). Hedefi kendin seçmek için <b>🎯 SEÇ</b>’i aç. Geri al, ipucu al; tüm kartlar açılınca <b>⚡ BİTİR</b>!</div>
+</div></section>
+<div id="game">
+  <div class="hud"><span class="pill">PUAN <b id="hSc">0</b></span><span class="pill">⏱ <b id="hT">0:00</b></span><span class="pill">HAMLE <b id="hMv">0</b></span></div>
+  <div id="board"></div>
+  <div class="bar"><button class="tbtn" id="bUndo">↶ Geri</button><button class="tbtn" id="bHint">💡 İpucu</button><button class="tbtn" id="bSel">🎯 Seç</button><button class="tbtn" id="bAuto">⚡ BİTİR</button><button class="tbtn" id="bNew">↻ Yeni</button></div>
+</div>
+
+<div id="res"><div class="box"><h2 id="rT"></h2><div class="sc" id="rS"></div><div class="un" id="rU"></div><span class="rec hide" id="rRec">★ YENİ REKOR</span><div class="ln" id="rL"></div><button class="btn big" id="rAgain">↻ TEKRAR</button><button class="btn ghost" id="rMenu">Menü</button></div></div>
+<div id="fly"></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== OYUN kart masası: shared helpers for all DOM card games ===== */
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search), DEMO = params.has('demo');
+const G = { state: 'menu', speed: 1, run: 0, busy: false };
+function setState(s) { G.state = s; document.body.dataset.s = s; document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', s === 'menu' && e.id === 'menu')); }
+const sleep = ms => new Promise(res => { const t = G.run; setTimeout(() => { if (t === G.run) res(); }, ms / G.speed); });
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function stat(key, fn) { const s = load('oyun_stats', {}) || {}; s.v = 1; s[key] = s[key] || {}; if (fn) fn(s[key]); save('oyun_stats', s); return s[key]; }
+function getStat(key) { return (load('oyun_stats', {}) || {})[key] || {}; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const up = s => s.toLocaleUpperCase('tr-TR');
+/* ---- audio: card flips are filtered noise bursts, the rest are synth tones ---- */
+const AU = {
+  c: null, on: load('oyun_sound', 1) !== 0, nb: null,
+  init() { if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } try { this.c = new (window.AudioContext || window.webkitAudioContext)(); const n = this.c.sampleRate * .25, b = this.c.createBuffer(1, n, this.c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.nb = b; } catch (e) {} },
+  tone(f, d, type, v, f2, delay) { if (!this.on || !this.c) return; const c = this.c, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .03); },
+  noise(d, freq, v, delay) { if (!this.on || !this.c || !this.nb) return; const c = this.c, t = c.currentTime + (delay || 0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + d + .02); },
+  flip() { this.noise(.07, 2600, .35); this.tone(1200, .03, 'triangle', .04); },
+  deal(n) { for (let i = 0; i < (n || 1); i++) this.noise(.06, 3200, .28, i * .07); },
+  place() { this.noise(.09, 900, .45); this.tone(180, .06, 'sine', .12); },
+  good() { this.tone(660, .09, 'triangle', .2); this.tone(990, .14, 'triangle', .2, 0, .06); },
+  combo(n) { const f = 520 * Math.pow(1.06, Math.min(n, 18)); this.tone(f, .1, 'triangle', .2); this.tone(f * 1.5, .14, 'triangle', .16, 0, .05); },
+  error() { this.tone(160, .22, 'square', .14, 110); vib(40); },
+  win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, i > 3 ? .4 : .18, 'triangle', .22, 0, i * .11)); },
+  lose() { [392, 330, 262].forEach((f, i) => this.tone(f, .3, 'sawtooth', .12, f * .9, i * .18)); },
+  big() { this.tone(220, .5, 'sawtooth', .18, 440); [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, .22, 'triangle', .2, 0, .08 + i * .07)); this.noise(.4, 1800, .3, .05); },
+  shuffle() { for (let i = 0; i < 8; i++) this.noise(.04, 2400 + Math.random() * 1200, .2, i * .035); },
+  click() { this.tone(700, .04, 'triangle', .08); },
+  tick() { this.tone(1300, .05, 'square', .1); }
+};
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+addEventListener('pointerdown', () => AU.init(), { capture: true }); addEventListener('keydown', () => AU.init(), { capture: true });
+function setMute() { const m = $('mute'); m.textContent = AU.on ? '♪' : '✕'; m.classList.toggle('off', !AU.on); }
+$('mute').addEventListener('click', e => { e.stopPropagation(); AU.on = !AU.on; save('oyun_sound', AU.on ? 1 : 0); setMute(); AU.click(); }); setMute();
+let tt = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1700); }
+function banner(txt, cls, sub) { const b = document.createElement('div'); b.className = 'banner ' + (cls || ''); b.innerHTML = txt + (sub ? '<small>' + sub + '</small>' : ''); document.body.appendChild(b); setTimeout(() => b.remove(), 1250 / Math.max(1, G.speed * .5)); }
+function bubble(el, txt, ms) { const r = el.getBoundingClientRect(), b = document.createElement('div'); b.className = 'bub'; b.textContent = txt; document.body.appendChild(b); const w = b.offsetWidth; b.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; b.style.top = Math.max(50, r.top - 30) + 'px'; setTimeout(() => b.remove(), (ms || 1100) / G.speed); }
+function seg(id, opts, val, onCh) { const el = $(id); el.innerHTML = ''; opts.forEach(([v, l]) => { const b = document.createElement('button'); b.textContent = l; b.dataset.v = v; if (String(v) === String(val)) b.classList.add('on'); b.addEventListener('click', () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); AU.click(); onCh(v); }); el.appendChild(b); }); }
+/* ---- confetti ---- */
+const FX = (() => { const c = $('fx'), x = c.getContext('2d'); let P = [], W = 0, H = 0, D = 1;
+  function size() { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; } size(); addEventListener('resize', size);
+  const cols = ['#ffd23f', '#ff3d8b', '#25e8ff', '#6dff9a', '#b57bff', '#fff'];
+  function step(dt) { x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); P = P.filter(p => (p.l -= dt) > 0 && p.y < H + 30); for (const p of P) { p.vy += 620 * dt; p.vx *= .99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = Math.min(1, p.l); x.fillStyle = p.k; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }
+  return { burst(n, xx, yy) { for (let i = 0; i < n; i++) P.push({ x: xx == null ? W * (.2 + Math.random() * .6) : xx, y: yy == null ? H * .35 : yy, vx: (Math.random() - .5) * 560, vy: -200 - Math.random() * 520, r: Math.random() * 6, vr: (Math.random() - .5) * 12, s: 5 + Math.random() * 7, k: cols[i % cols.length], l: 2 + Math.random() }); }, step }; })();
+/* ---- cards ---- */
+const SUITS = ['S', 'H', 'D', 'C'], SUIT_TR = { S: 'Maça', H: 'Kupa', D: 'Karo', C: 'Sinek' }, SUIT_CH = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const isRed = s => s === 'H' || s === 'D';
+const RL = r => r === 1 || r === 14 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r);
+const cname = c => c.j ? 'Joker' : SUIT_CH[c.s] + RL(c.r);
+let CID = 0;
+function newDeck(o) { o = o || {}; const d = [], min = o.min || 2; for (const s of SUITS) { if (o.min) { for (let r = min; r <= 13; r++) d.push({ r, s, id: ++CID }); d.push({ r: 1, s, id: ++CID }); } else for (let r = 1; r <= 13; r++) d.push({ r, s, id: ++CID }); } for (let i = 0; i < (o.jokers || 0); i++) d.push({ j: true, r: 0, s: 'J', id: ++CID }); return shuffle(d); }
+(() => { const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('style', 'position:absolute;width:0;height:0'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<symbol id="su-H" viewBox="0 0 100 100"><path fill="currentColor" d="M50 90C22 68 5 50 5 30 5 15 17 5 30 5c9 0 16 5 20 13 4-8 11-13 20-13 13 0 25 10 25 25 0 20-17 38-45 60z"/></symbol>' +
+    '<symbol id="su-D" viewBox="0 0 100 100"><path fill="currentColor" d="M50 3 86 50 50 97 14 50z"/></symbol>' +
+    '<symbol id="su-S" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4C36 24 8 38 8 60c0 13 10 22 22 22 8 0 14-4 17-9-1 9-5 16-12 22h30c-7-6-11-13-12-22 3 5 9 9 17 9 12 0 22-9 22-22 0-22-28-36-42-56z"/></symbol>' +
+    '<symbol id="su-C" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="27" r="20"/><circle cx="27" cy="58" r="20"/><circle cx="73" cy="58" r="20"/><circle cx="50" cy="52" r="12"/><path d="M46 56c0 18-4 29-12 39h32c-8-10-12-21-12-39z"/></g></symbol>';
+  document.body.prepend(s); })();
+const SV = s => '<svg viewBox="0 0 100 100"><use href="#su-' + s + '"/></svg>';
+function cardHTML(c) {
+  if (c.j) return '<div class="jk"><span>★</span>JOKER</div>';
+  const l = RL(c.r), t = l === '10' ? ' t' : '', cor = '<div class="cr' + t + '"><b>' + l + '</b>' + SV(c.s) + '</div>';
+  let mid; if (c.r >= 11 && c.r <= 13) mid = '<div class="cc f"><i>' + { 11: 'VALE', 12: 'KIZ', 13: 'PAPAZ' }[c.r] + '</i><b>' + l + '</b>' + SV(c.s) + '</div>'; else mid = '<div class="cc' + (c.r === 1 || c.r === 14 ? ' ace' : '') + '">' + SV(c.s) + '</div>';
+  return cor + mid + cor.replace('class="cr', 'class="cr b');
+}
+/* make a card element; o.face (default true), o.mini, o.w (px) */
+function cardEl(c, o) { o = o || {}; const e = document.createElement('div'); e.className = 'cd' + (c.j ? ' joker' : isRed(c.s) ? ' red' : '') + (o.mini ? ' mini' : '') + (o.face === false ? ' back' : ''); e.innerHTML = cardHTML(c); e.dataset.id = c.id; if (o.w) e.style.setProperty('--w', o.w + 'px'); return e; }
+function setFace(e, face) { e.classList.toggle('back', !face); }
+/* fly a ghost card from one element/rect to another; resolves when landed */
+function fly(from, to, c, o) { o = o || {}; let a = from.getBoundingClientRect ? from.getBoundingClientRect() : from, b = to.getBoundingClientRect ? to.getBoundingClientRect() : to;
+  const fit = (r, w) => { const h = w * 1.42; return { left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - h / 2, width: w, height: h }; };
+  const cw = o.w || 60; if (a.width > cw * 1.7) a = fit(a, cw); if (o.w || b.width > a.width * 1.7) b = fit(b, o.w || a.width);
+  const g = c && c.nodeType ? c : cardEl(c, { face: o.face !== false, mini: o.mini }); g.classList.remove('ghost', 'hl', 'sel', 'dim', 'lift'); g.style.position = 'absolute'; g.style.left = b.left + 'px'; g.style.top = b.top + 'px'; g.style.setProperty('--w', b.width + 'px'); g.style.margin = '0'; $('fly').appendChild(g);
+  const sx = a.width / b.width, dx = a.left - b.left, dy = a.top - b.top, rot = o.rot == null ? (Math.random() - .5) * 14 : o.rot, dur = (o.ms || 320) / G.speed;
+  if (o.flipTo != null) setTimeout(() => setFace(g, o.flipTo), dur * .45);
+  return new Promise(res => { const an = g.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot * .3}deg)`, offset: .8 }, { transform: 'translate(0,0) scale(1) rotate(0deg)' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.3,1)' }); an.onfinish = () => { g.remove(); res(); }; setTimeout(() => { if (g.isConnected) { g.remove(); res(); } }, dur + 400); }); }
+/* result overlay */
+function showResult(o) { $('rT').textContent = o.title; $('rT').className = o.lose ? 'lose' : ''; $('rS').textContent = o.score; $('rU').textContent = o.unit || ''; $('rRec').classList.toggle('hide', !o.rec); $('rL').innerHTML = o.html || ''; $('rAgain').textContent = o.again || '↻ TEKRAR'; setState('result'); if (o.lose) AU.lose(); else { AU.win(); FX.burst(o.rec ? 160 : 80); } if (o.rec) setTimeout(() => FX.burst(100), 500); vib(o.lose ? [80, 60, 80] : [40, 30, 40, 30, 120]); }
+function toMenu() { G.run++; G.busy = false; $('fly').innerHTML = ''; document.querySelectorAll('.banner,.bub').forEach(e => e.remove()); if (window.onMenu) onMenu(); setState('menu'); }
+$('rMenu').addEventListener('click', toMenu); $('rAgain').addEventListener('click', () => { if (window.onAgain) onAgain(); else startGame(); });
+$('bStart').addEventListener('click', () => startGame());
+function startCommon() { G.run++; G.busy = false; $('fly').innerHTML = ''; document.querySelectorAll('.banner,.bub').forEach(e => e.remove()); setState('play'); AU.shuffle(); }
+/* main loop: confetti + optional per-frame hook + demo autoplayer */
+let lastT = performance.now(), demoAcc = 0;
+function frame(now) { requestAnimationFrame(frame); const raw = Math.min(.1, (now - lastT) / 1000); lastT = now; const dt = raw * G.speed; if (window.onFrame) onFrame(dt);
+  if (DEMO) { demoAcc += dt; if (demoAcc > (window.DEMO_STEP || .7)) { demoAcc = 0; if (G.state === 'menu') startGame(); else if (G.state === 'result') { if (window.onAgain) onAgain(); else startGame(); } else if (window.demoTick && !G.busy) demoTick(); } }
+  FX.step(raw); }
+requestAnimationFrame(frame);
+addEventListener('keydown', e => { if (e.repeat) return; if (window.onKey && onKey(e)) { e.preventDefault(); return; } if (e.key === 'Enter' || e.key === ' ') { const b = G.state === 'menu' ? $('bStart') : G.state === 'result' ? $('rAgain') : null; if (b) { e.preventDefault(); b.click(); } } });
+function bestOf(key, score, lowerBetter) { let rec = false; const s = stat(key, o => { const b = o.best; rec = b != null && b !== 0 && (lowerBetter ? score < b : score > b); if (b == null || b === 0 || (lowerBetter ? score < b : score > b)) o.best = score; }); return { rec, best: s.best }; }
+
+/* ===== Tek El Solitaire (Klondike) ===== */
+const CFG = Object.assign({ draw: 1 }, load('klondike_cfg', {}));
+seg('sDraw', [[1, '1 kart (kolay)'], [3, '3 kart (klasik)']], CFG.draw, v => { CFG.draw = +v; save('klondike_cfg', CFG); });
+const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function menuBest() { const s = getStat('klondike'); $('mBest').textContent = s.plays ? 'Kazanılan ' + (s.wins || 0) + '/' + s.plays + ' · En iyi ' + (s.best || 0) + ' puan' + (s.bestTime ? ' · En hızlı ' + fmt(s.bestTime) : '') : ''; } menuBest(); window.onMenu = menuBest;
+let K = null, EL = {}, GEO = null, fcombo = 0;
+function startGame() { startCommon(); const d = shuffle(newDeck()); K = { stock: [], waste: [], found: [[], [], [], []], tab: [[], [], [], [], [], [], []], up: new Set(), score: 0, moves: 0, t: 0, started: false, hist: [], sel: null, selMode: K ? K.selMode : false, won: false, idle: 0, prog: 0 };
+  for (let i = 0; i < 7; i++) for (let j = i; j < 7; j++) K.tab[j].push(d.pop()); K.tab.forEach(c => K.up.add(c[c.length - 1].id)); K.stock = d;
+  stat('klondike', o => { o.plays = (o.plays || 0) + 1; }); build(); AU.deal(10); }
+window.onAgain = startGame;
+function build() { const b = $('board'); b.innerHTML = ''; EL = {}; GEO = geo();
+  const mk = (cls, fn, html) => { const s = document.createElement('div'); s.className = 'sl ' + cls; s.innerHTML = html || ''; s.onclick = fn; b.appendChild(s); return s; };
+  mk('st', () => drawStock(), '↻'); for (let f = 0; f < 4; f++) mk('fd fd' + f, () => onSlot({ type: 'found', f }), 'A'); for (let c = 0; c < 7; c++) mk('tb tb' + c, () => onSlot({ type: 'tab', col: c }), 'K');
+  const all = [...K.stock, ...K.tab.flat()]; all.forEach((c, i) => { const e = cardEl(c, { face: false }); e.onclick = ev => { ev.stopPropagation(); onCard(c); }; EL[c.id] = e; e.style.left = GEO.x(0) + 'px'; e.style.top = GEO.top + 'px'; b.appendChild(e); });
+  requestAnimationFrame(() => { const tabs = K.tab.flat(); tabs.forEach((c, i) => EL[c.id].style.transitionDelay = (i * 22) + 'ms'); render(); setTimeout(() => tabs.forEach(c => EL[c.id] && (EL[c.id].style.transitionDelay = '')), 900); }); }
+function geo() { const b = $('board'), W = b.clientWidth, H = b.clientHeight, gap = 5, cw = Math.min(78, Math.floor((W - 6 * gap) / 7)), ch = cw * 1.4, x0 = Math.max(0, (W - (cw * 7 + gap * 6)) / 2);
+  return { cw, ch, gap, W, H, top: 2, ty: ch + 14, x: i => x0 + i * (cw + gap) }; }
+addEventListener('resize', () => { if (K && G.state === 'play') { GEO = geo(); render(); } });
+function render() { if (!K) return; GEO = geo(); const g = GEO, cw = g.cw, b = $('board');
+  b.querySelectorAll('.sl').forEach(s => { s.style.width = cw + 'px'; s.style.height = g.ch + 'px'; s.style.borderRadius = cw * .11 + 'px'; });
+  const st = b.querySelector('.st'); st.style.left = g.x(0) + 'px'; st.style.top = g.top + 'px'; st.textContent = K.stock.length ? '' : (K.waste.length ? '↻' : '');
+  for (let f = 0; f < 4; f++) { const s = b.querySelector('.fd' + f); s.style.left = g.x(3 + f) + 'px'; s.style.top = g.top + 'px'; }
+  for (let c = 0; c < 7; c++) { const s = b.querySelector('.tb' + c); s.style.left = g.x(c) + 'px'; s.style.top = g.ty + 'px'; }
+  const put = (c, x, y, z, up) => { const e = EL[c.id]; e.style.setProperty('--w', cw + 'px'); e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.zIndex = z; setFace(e, up); e.classList.toggle('sel', false); };
+  K.stock.forEach((c, i) => put(c, g.x(0), g.top - Math.min(i, 6) * .0, 10 + i, false));
+  const fan = CFG.draw === 3 ? Math.min(3, K.waste.length) : 1; K.waste.forEach((c, i) => { const k = i - (K.waste.length - fan); put(c, g.x(1) + Math.max(0, k) * cw * .3, g.top, 100 + i, true); });
+  K.found.forEach((p, f) => p.forEach((c, i) => put(c, g.x(3 + f), g.top, 200 + i, true)));
+  const avail = g.H - g.ty - g.ch - 4; K.tab.forEach((col, ci) => { const nd = col.filter(c => !K.up.has(c.id)).length, nu = col.length - nd; let dd = cw * .2, du = cw * .48; const need = nd * dd + Math.max(0, nu - 1) * du; if (need > avail && nu > 1) du = Math.max(cw * .2, (avail - nd * dd) / (nu - 1)); if (nd * dd + Math.max(0, nu - 1) * du > avail) { dd = cw * .1; }
+    let y = g.ty; col.forEach((c, i) => { const up = K.up.has(c.id); put(c, g.x(ci), y, 300 + i, up); y += up ? du : dd; }); });
+  if (K.sel) srcCards(K.sel).forEach(c => EL[c.id].classList.add('sel'));
+  $('hSc').textContent = K.score; $('hMv').textContent = K.moves; $('hT').textContent = fmt(K.t); $('bUndo').disabled = !K.hist.length; $('bSel').classList.toggle('on', K.selMode); $('bAuto').classList.toggle('go', autoReady()); }
+/* ---- rules ---- */
+function locOf(c) { if (K.stock.includes(c)) return { type: 'stock' }; if (K.waste.includes(c)) return { type: 'waste' }; for (let f = 0; f < 4; f++) if (K.found[f].includes(c)) return { type: 'found', f }; for (let col = 0; col < 7; col++) { const i = K.tab[col].indexOf(c); if (i >= 0) return { type: 'tab', col, idx: i }; } return null; }
+function srcCards(l) { if (l.type === 'waste') return K.waste.length ? [K.waste[K.waste.length - 1]] : []; if (l.type === 'found') return K.found[l.f].length ? [K.found[l.f][K.found[l.f].length - 1]] : []; if (l.type === 'tab') return K.tab[l.col].slice(l.idx); return []; }
+const topOf = a => a[a.length - 1];
+function canFound(c, f) { const t = topOf(K.found[f]); return t ? t.s === c.s && c.r === t.r + 1 : c.r === 1; }
+function foundFor(c) { let e = -1; for (let f = 0; f < 4; f++) { if (canFound(c, f)) { if (K.found[f].length) return f; if (e < 0) e = f; } } return e; }
+function canTab(c, col) { const t = topOf(K.tab[col]); if (!t) return c.r === 13; return K.up.has(t.id) && isRed(t.s) !== isRed(c.s) && t.r === c.r + 1; }
+function valid(l, d) { const cs = srcCards(l); if (!cs.length) return false; if (l.type === 'tab' && !K.up.has(cs[0].id)) return false; if (d.type === 'found') return cs.length === 1 && l.type !== 'found' && canFound(cs[0], d.f); if (d.type === 'tab') return !(l.type === 'tab' && l.col === d.col) && canTab(cs[0], d.col); return false; }
+function smartTarget(l) { const cs = srcCards(l); if (!cs.length) return null; if (cs.length === 1 && l.type !== 'found') { const f = foundFor(cs[0]); if (f >= 0) return { type: 'found', f }; }
+  let empty = null; const start = l.type === 'tab' ? l.col : -1; for (let k = 1; k <= 7; k++) { const col = (start + k + 7) % 7; if (col === start) continue; if (!valid(l, { type: 'tab', col })) continue; if (K.tab[col].length) return { type: 'tab', col }; if (empty == null && !(l.type === 'tab' && l.idx === 0)) empty = { type: 'tab', col }; }
+  return empty; }
+function snap() { K.hist.push({ stock: K.stock.slice(), waste: K.waste.slice(), found: K.found.map(a => a.slice()), tab: K.tab.map(a => a.slice()), up: new Set(K.up), score: K.score, moves: K.moves }); if (K.hist.length > 300) K.hist.shift(); }
+function mark(cs) { cs.forEach(c => { const e = EL[c.id]; e.classList.add('mv'); setTimeout(() => e.classList.remove('mv'), 230); }); }
+function doMove(l, d, quiet) { snap(); const cs = srcCards(l); if (l.type === 'waste') K.waste.pop(); else if (l.type === 'found') K.found[l.f].pop(); else K.tab[l.col].splice(l.idx);
+  if (d.type === 'found') { K.found[d.f].push(cs[0]); K.score += 10; fcombo++; AU.combo(Math.min(8, fcombo)); } else { K.tab[d.col].push(...cs); cs.forEach(c => K.up.add(c.id)); fcombo = 0; if (l.type === 'waste') K.score += 5; if (l.type === 'found') K.score = Math.max(0, K.score - 15); AU.place(); }
+  if (l.type === 'tab') { const t = topOf(K.tab[l.col]); if (t && !K.up.has(t.id)) { K.up.add(t.id); K.score += 5; setTimeout(() => AU.flip(), 120); } }
+  K.moves++; K.started = true; K.sel = null; K.prog = K.moves; if (!quiet) vib(10); mark(cs); render(); checkWin(); }
+async function drawStock() { if (!K || K.won || G.busy || G.state !== 'play') return; K.sel = null;
+  if (K.stock.length) { snap(); const n = Math.min(CFG.draw, K.stock.length), moved = []; for (let i = 0; i < n; i++) { const c = K.stock.pop(); K.waste.push(c); moved.push(c); } mark(moved); AU.flip(); K.moves++; K.started = true; }
+  else if (K.waste.length) { snap(); K.stock = K.waste.reverse(); K.waste = []; K.score = Math.max(0, K.score - (CFG.draw === 1 ? 20 : 0)); AU.shuffle(); K.moves++; toast('↻ Deste yenilendi'); }
+  else { AU.error(); toast('Deste boş'); } render(); }
+function shake(c) { const e = EL[c.id]; e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); AU.error(); }
+function onCard(c) { if (!K || K.won || G.busy || G.state !== 'play') return; let l = locOf(c); if (!l) return; if (l.type === 'stock') return drawStock();
+  if (l.type === 'waste') { c = topOf(K.waste); l = { type: 'waste' }; }
+  if (l.type === 'found' && c !== topOf(K.found[l.f])) return;
+  if (l.type === 'tab' && !K.up.has(c.id)) return shake(c);
+  if (K.sel) { const d = l.type === 'found' ? { type: 'found', f: l.f } : l.type === 'tab' ? { type: 'tab', col: l.col } : null; const same = srcCards(K.sel)[0] === c;
+    if (same) { K.sel = null; AU.click(); return render(); } if (d && valid(K.sel, d)) return doMove(K.sel, d);
+    if (K.selMode) { K.sel = l; AU.click(); return render(); } K.sel = null; shake(c); return render(); }
+  if (K.selMode) { K.sel = l; AU.click(); return render(); }
+  const t = smartTarget(l); if (t) doMove(l, t); else { shake(c); toast('Bu kart için uygun yer yok'); } }
+function onSlot(d) { if (!K || !K.sel || G.busy) return; if (valid(K.sel, d)) doMove(K.sel, d); else { AU.error(); K.sel = null; render(); } }
+function undo() { if (!K || !K.hist.length || G.busy || K.won) return; const h = K.hist.pop(); Object.assign(K, { stock: h.stock, waste: h.waste, found: h.found, tab: h.tab, up: h.up, score: h.score, moves: h.moves + 1, sel: null }); AU.click(); render(); }
+const autoReady = () => K && !K.won && !K.stock.length && !K.waste.length && K.tab.every(col => col.every(c => K.up.has(c.id)));
+async function autoComplete() { if (!autoReady() || G.busy) return; const run = G.run; G.busy = true; banner('⚡ OTOMATİK', 'cyan');
+  while (!K.won) { let mv = null, best = 99; K.tab.forEach((col, ci) => { const c = topOf(col); if (c) { const f = foundFor(c); if (f >= 0 && c.r < best) { best = c.r; mv = [{ type: 'tab', col: ci, idx: col.length - 1 }, { type: 'found', f }]; } } }); if (!mv) break;
+    G.busy = false; doMove(mv[0], mv[1], true); G.busy = !K.won; await sleep(85); if (run !== G.run) return; }
+  G.busy = false; }
+function hint() { const tops = []; if (K.waste.length) tops.push({ type: 'waste' }); K.tab.forEach((col, ci) => { if (col.length) tops.push({ type: 'tab', col: ci, idx: col.length - 1 }); });
+  for (const l of tops) { const c = srcCards(l)[0], f = foundFor(c); if (f >= 0) return { l, d: { type: 'found', f } }; }
+  for (let ci = 0; ci < 7; ci++) { const col = K.tab[ci], i = col.findIndex(c => K.up.has(c.id)); if (i < 0) continue; const l = { type: 'tab', col: ci, idx: i }; if (i === 0 && col[0].r === 13) continue; for (let d = 0; d < 7; d++) if (d !== ci && K.tab[d].length && valid(l, { type: 'tab', col: d })) return { l, d: { type: 'tab', col: d } }; if (i > 0) for (let d = 0; d < 7; d++) if (!K.tab[d].length && valid(l, { type: 'tab', col: d })) return { l, d: { type: 'tab', col: d } }; }
+  if (K.waste.length) { const l = { type: 'waste' }; for (let d = 0; d < 7; d++) if (valid(l, { type: 'tab', col: d })) return { l, d: { type: 'tab', col: d } }; }
+  if (K.stock.length || K.waste.length) return { stock: true }; return null; }
+function showHint() { if (!K || K.won || G.busy) return; const h = hint(); if (!h) { toast('Hamle kalmadı · ↻ Yeni oyun?'); AU.error(); return; }
+  if (h.stock) { toast(K.moves - K.prog > (K.stock.length + K.waste.length) / CFG.draw + 2 ? 'Hamle kalmamış olabilir · ↻ Yeni?' : 'Desteden kart çek 👆'); const e = K.stock.length ? EL[topOf(K.stock).id] : $('board').querySelector('.st'); e.classList.add('hl'); setTimeout(() => e.classList.remove('hl'), 1100); return; }
+  const cs = srcCards(h.l); cs.forEach(c => EL[c.id].classList.add('hl')); const tg = h.d.type === 'found' ? (topOf(K.found[h.d.f]) ? EL[topOf(K.found[h.d.f]).id] : $('board').querySelector('.fd' + h.d.f)) : (topOf(K.tab[h.d.col]) ? EL[topOf(K.tab[h.d.col]).id] : $('board').querySelector('.tb' + h.d.col));
+  tg.classList.add(tg.classList.contains('sl') ? 'tgt' : 'hl'); AU.click(); setTimeout(() => { cs.forEach(c => EL[c.id] && EL[c.id].classList.remove('hl')); tg.classList.remove('hl', 'tgt'); }, 1200); }
+function checkWin() { if (K.won || K.found.some(f => f.length < 13)) return; K.won = true; G.busy = true; const bonus = Math.max(0, Math.round(1500 - K.t * 3)); K.score += bonus; render(); AU.big(); FX.burst(160); banner('KAZANDIN!', 'cyan', 'Zaman bonusu +' + bonus);
+  let rec = false; stat('klondike', o => { o.wins = (o.wins || 0) + 1; rec = K.score > (o.best || 0) && (o.best || 0) > 0; o.best = Math.max(o.best || 0, K.score); o.bestTime = o.bestTime ? Math.min(o.bestTime, Math.round(K.t)) : Math.round(K.t); });
+  const run = G.run; setTimeout(() => { if (run !== G.run) return; showResult({ title: 'SOLİTAİRE TAMAM!', score: K.score, unit: 'PUAN', rec, html: '⏱ ' + fmt(K.t) + ' · ' + K.moves + ' hamle · zaman bonusu +' + bonus + '<br>Çekiş: ' + CFG.draw + ' kart', again: '↻ YENİ DAĞIT' }); }, 1300 / G.speed); }
+$('bUndo').onclick = undo; $('bHint').onclick = showHint; $('bSel').onclick = () => { if (!K) return; K.selMode = !K.selMode; K.sel = null; toast(K.selMode ? '🎯 Önce kartı, sonra hedefi seç' : '👆 Tek dokunuşla otomatik taşıma'); AU.click(); render(); };
+$('bAuto').onclick = autoComplete; $('bNew').onclick = () => { if (K && K.started && !K.won && !DEMO && K.moves > 5 && !confirmNew()) return; startGame(); };
+let newArm = 0; function confirmNew() { const now = Date.now(); if (now - newArm < 2500) return true; newArm = now; toast('Yeni oyun için tekrar dokun'); return false; }
+window.onFrame = dt => { if (G.state === 'play' && K && K.started && !K.won) { const o = Math.floor(K.t); K.t += dt / G.speed; if (Math.floor(K.t) !== o) $('hT').textContent = fmt(K.t); } };
+window.demoTick = () => { if (G.state !== 'play' || !K || K.won || G.busy) return; if (autoReady()) return autoComplete(); const h = hint();
+  if (!h || (h.stock && K.moves - K.prog > (K.stock.length + K.waste.length) / CFG.draw * 2 + 4)) return startGame(); if (h.stock) return drawStock(); doMove(h.l, h.d); };
+window.DEMO_STEP = .35;
+window.__game = { G, setSpeed: s => { G.speed = s; }, get K() { return K; }, hint, doMove, smartTarget, onCard, autoReady, autoComplete, startGame, render, locOf };
+
+</script>
+</body>
+</html>

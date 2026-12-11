@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0f3a">
+<meta name="description" content="Renkleri eşleştir, özel kartlarla rakibi durdur, elinde kart bırakma!">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Son Kart · OYUN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff;background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#back{position:fixed;z-index:20;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px);text-decoration:none;color:#fff;font:800 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;padding:10px 13px;border-radius:999px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#mute{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:18px}
+#mute.off{opacity:.5}
+#pause{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 58px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:15px;font-weight:900;display:none}
+body[data-s=play] #pause{display:block}
+body[data-s=play] #back{opacity:.55}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 62px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr.on{display:flex;animation:scrIn .28s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.in{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:auto 0}
+.title{text-align:center;font:900 italic clamp(44px,14vw,76px)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;text-shadow:0 5px 0 rgba(0,0,0,.28),0 0 34px var(--glow)}
+.title b{display:block;color:var(--acc)}
+.sub{text-align:center;font-weight:700;opacity:.86;font-size:15px;line-height:1.4}
+.lbl{font:900 11px system-ui;letter-spacing:.18em;opacity:.7;margin:2px 4px -8px}
+.seg{display:flex;gap:6px;background:rgba(0,0,0,.24);padding:5px;border-radius:16px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;font-weight:900;font-size:15px;letter-spacing:.02em;opacity:.8;min-height:44px}
+.seg button.on{background:#fff;color:var(--ink);opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:14px 18px;border-radius:20px;font:900 20px/1.1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;color:#2a1000;background:linear-gradient(#ffe266,#ff9a1f);box-shadow:0 6px 0 #a85200,0 10px 24px rgba(0,0,0,.25);transition:transform .08s}
+.btn:active,.btn.press{transform:translateY(4px);box-shadow:0 2px 0 #a85200}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:16px;min-height:50px}
+.btn.big{min-height:72px;font-size:24px}
+.btn.g{background:linear-gradient(#5dff9a,#16c060);color:#003a17;box-shadow:0 6px 0 #087a38}
+.btn.r{background:linear-gradient(#ff7a8a,#e02a44);color:#fff;box-shadow:0 6px 0 #8a0a1e}
+.btn.a{background:linear-gradient(#ffe266,#ffb020);color:#3a2200;box-shadow:0 6px 0 #a86a00}
+.btn.g:active{box-shadow:0 2px 0 #087a38}.btn.r:active{box-shadow:0 2px 0 #8a0a1e}.btn.a:active{box-shadow:0 2px 0 #a86a00}
+.btn small{display:block;font-size:12px;opacity:.75;letter-spacing:.08em}
+.btn[disabled]{filter:grayscale(.8);opacity:.5}
+.howto{background:rgba(0,0,0,.2);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;font-weight:600;opacity:.92}
+.howto b{color:var(--acc)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:560px}
+.chip{background:rgba(0,0,0,.25);border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.timer{position:relative;font:900 34px/1 "Trebuchet MS",system-ui,sans-serif;min-width:84px;text-align:center;padding:8px 12px;border-radius:18px;background:rgba(0,0,0,.28);font-feature-settings:"tnum"}
+body.urgent .timer{background:#e02a44;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.tbar{width:100%;max-width:560px;height:8px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden;margin:8px 0 4px}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--acc),#fff);border-radius:9px}
+body.urgent .tbar i{background:linear-gradient(90deg,#ff3a55,#ffb020)}
+.list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:34vh;overflow:auto;padding:2px}
+.it{padding:6px 10px;border-radius:10px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12)}
+.it.ok{background:rgba(40,220,120,.25);box-shadow:inset 0 0 0 2px rgba(80,255,150,.6)}
+.it.no{background:rgba(255,60,90,.25);box-shadow:inset 0 0 0 2px rgba(255,90,110,.7);text-decoration:line-through}
+.it.pas{background:rgba(255,190,40,.18);box-shadow:inset 0 0 0 2px rgba(255,200,60,.5);opacity:.85}
+.it.end{opacity:.55}
+.board{display:flex;gap:10px}
+.team{flex:1;border-radius:18px;padding:12px;background:rgba(0,0,0,.24);text-align:center;position:relative;overflow:hidden}
+.team .n{font:900 13px system-ui;letter-spacing:.16em;opacity:.85}
+.team .s{font:900 40px/1.1 "Trebuchet MS",system-ui,sans-serif}
+.team .p{height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}.team .p i{display:block;height:100%;background:currentColor}
+.team.A{color:#5ae8ff}.team.B{color:#ff7ac0}.team.lead{box-shadow:inset 0 0 0 3px currentColor}
+.team .n,.team .s{color:#fff}
+.big-num{text-align:center;font:900 clamp(64px,22vw,120px)/1 "Trebuchet MS",system-ui,sans-serif;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.rec{align-self:center;background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;font:900 14px system-ui;letter-spacing:.14em;padding:6px 14px;border-radius:999px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,30px);opacity:0;background:rgba(10,5,30,.92);padding:11px 18px;border-radius:999px;font-weight:800;font-size:14px;z-index:40;transition:.25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#pz{position:fixed;inset:0;z-index:25;background:rgba(8,4,24,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#pz.on{display:flex}
+#pz h2{font:900 italic 40px "Trebuchet MS",system-ui}
+.hand-team{text-align:center;font:900 italic clamp(56px,18vw,96px)/.95 "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.hand-team.A{color:#5ae8ff}.hand-team.B{color:#ff7ac0}
+.kick{align-self:center;font:900 12px system-ui;letter-spacing:.2em;background:rgba(0,0,0,.28);padding:7px 14px;border-radius:999px}
+.flash{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center;font:900 italic clamp(48px,16vw,110px) "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:.95}70%{opacity:.8}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== OYUN kart masası (shared DOM card table) ===== */
+body{--felt1:#1f7a4e;--felt2:#0a3322;background:radial-gradient(120% 80% at 50% 40%,var(--felt1),var(--felt2))}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px);z-index:0}
+#game{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);z-index:1}
+body[data-s=play] #game,body[data-s=result] #game{display:flex}
+#fly{position:fixed;inset:0;pointer-events:none;z-index:12}
+.cd{--w:60px;position:relative;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.11);background:linear-gradient(160deg,#fff 0%,#fbf8ef 60%,#efe9da 100%);box-shadow:0 1px 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.28);color:#1d1a2e;flex:none;transition:transform .16s ease,box-shadow .16s,filter .2s,opacity .2s;cursor:pointer;overflow:hidden}
+.cd.red{color:#d3203f}
+.cd .cr{position:absolute;left:7%;top:4%;display:flex;flex-direction:column;align-items:center;width:28%;font:900 calc(var(--w)*.3)/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.06em}
+.cd .cr.t{font-size:calc(var(--w)*.26)}
+.cd .cr svg{width:calc(var(--w)*.2);height:calc(var(--w)*.2);margin-top:calc(var(--w)*.03)}
+.cd .cr.b{left:auto;top:auto;right:7%;bottom:4%;transform:rotate(180deg)}
+.cd .cc{position:absolute;left:22%;right:22%;top:24%;bottom:24%;display:flex;align-items:center;justify-content:center}
+.cd .cc svg{width:78%;height:78%;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
+.cd .cc.ace svg{width:100%;height:100%}
+.cd .cc.f{border:calc(var(--w)*.025) solid currentColor;border-radius:calc(var(--w)*.06);flex-direction:column;background:linear-gradient(currentColor,currentColor) 0 0/100% 18% no-repeat;background-color:rgba(0,0,0,.03)}
+.cd .cc.f b{font:900 calc(var(--w)*.46)/1 Georgia,"Times New Roman",serif;margin-top:12%}
+.cd .cc.f svg{width:46%;height:46%;margin-top:4%}
+.cd .cc.f i{position:absolute;top:1%;font-style:normal;font-size:calc(var(--w)*.1);color:#fff;letter-spacing:.1em}
+.cd.mini .cr.b{display:none}.cd.mini .cr{width:46%;font-size:calc(var(--w)*.38)}.cd.mini .cr svg{width:calc(var(--w)*.28);height:calc(var(--w)*.28)}.cd.mini .cc{left:34%;right:8%;top:42%;bottom:8%}.cd.mini .cc.f b{font-size:calc(var(--w)*.4);margin-top:0}.cd.mini .cc.f svg,.cd.mini .cc.f i{display:none}.cd.mini .cc.f{background:none}
+.cd.back{background:#b0204e;border:calc(var(--w)*.05) solid #fff;color:#fff}
+.cd.back::before{content:'';position:absolute;inset:6%;border-radius:calc(var(--w)*.07);background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 3px,transparent 3px 8px),linear-gradient(#d4336b,#8a1240)}
+.cd.back::after{content:'O';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 calc(var(--w)*.42)/1 "Arial Black",Impact,sans-serif;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cd.back>*{display:none}
+.cd.joker{background:linear-gradient(160deg,#fff,#fff3c4);color:#7a2ab0}
+.cd.joker .jk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 calc(var(--w)*.2)/1.05 "Trebuchet MS",sans-serif;text-align:center;letter-spacing:.04em}
+.cd.joker .jk span{font-size:calc(var(--w)*.5)}
+.cd.hl{box-shadow:0 0 0 calc(var(--w)*.05) #ffd23f,0 0 calc(var(--w)*.3) rgba(255,210,63,.75)}
+.cd.lift{transform:translateY(calc(var(--w)*-.14))}
+.cd.sel{box-shadow:0 0 0 calc(var(--w)*.06) #25e8ff,0 0 calc(var(--w)*.35) rgba(37,232,255,.85);transform:translateY(calc(var(--w)*-.12)) scale(1.04)}
+.cd.dim{filter:brightness(.62) saturate(.55)}
+.cd.ghost{opacity:0}
+.cd.shake{animation:cshake .35s}
+@keyframes cshake{20%,60%{transform:translateX(-6px) rotate(-3deg)}40%,80%{transform:translateX(6px) rotate(3deg)}}
+.slot{width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.11);border:2px dashed rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35);font:900 calc(var(--w)*.34)/1 system-ui;flex:none}
+.hud{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;max-width:560px}
+.pill{background:rgba(0,0,0,.3);border-radius:999px;padding:6px 11px;font:900 12px/1.2 system-ui;letter-spacing:.06em;white-space:nowrap}
+.pill b{color:var(--acc);font-size:14px}
+.banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:14;pointer-events:none;font:900 italic clamp(44px,15vw,96px)/1 "Trebuchet MS",system-ui;color:#ffd23f;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(255,180,40,.7);white-space:nowrap;animation:ban 1.2s ease-out forwards;text-align:center}
+.banner small{display:block;font-size:.32em;font-style:normal;letter-spacing:.14em;color:#fff;margin-top:6px}
+.banner.red{color:#ff5a6e;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(255,60,90,.7)}.banner.cyan{color:#5ae8ff;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(37,232,255,.7)}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{transform:translate(-50%,-50%) scale(1.12);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-62%) scale(1);opacity:0}}
+#res{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(6,4,20,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
+body[data-s=result] #res{display:flex}
+#res .box{width:100%;max-width:420px;background:linear-gradient(#2a1660,#160a38);border-radius:26px;padding:22px 18px 18px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px;text-align:center;animation:pop .45s cubic-bezier(.2,1.5,.4,1);max-height:92vh;overflow:auto}
+#res h2{font:900 italic clamp(34px,10vw,48px)/1 "Trebuchet MS",system-ui;color:#ffd23f;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+#res h2.lose{color:#ff8a9a}
+#res .sc{font:900 clamp(54px,16vw,80px)/1 "Trebuchet MS",system-ui}
+#res .un{font:900 12px system-ui;letter-spacing:.2em;opacity:.7;margin-top:-8px}
+#res .ln{font-size:14px;font-weight:700;opacity:.9;line-height:1.5}
+#res table{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}#res td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.08)}#res td:last-child{text-align:right;color:#ffd23f}
+.who{display:flex;flex-direction:column;align-items:center;gap:3px;font:900 11px system-ui;letter-spacing:.08em}
+.who .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.who.turn .av{box-shadow:0 0 0 3px #ffd23f,0 0 16px rgba(255,210,63,.7);animation:pulse .6s ease-in-out infinite alternate}
+.bub{position:absolute;z-index:13;background:#fff;color:#2a1050;font:900 13px system-ui;padding:6px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;animation:pop .3s;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tbtn{min-height:46px;padding:10px 16px;border-radius:14px;font:900 15px "Trebuchet MS",system-ui;letter-spacing:.04em;background:rgba(0,0,0,.32);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.tbtn:active{transform:translateY(2px)}
+.tbtn.hot{background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;box-shadow:0 4px 0 #a85200}
+.tbtn[disabled]{opacity:.4}
+
+:root{--acc:#ffd23f;--glow:rgba(255,80,160,.55);--ink:#1a0f3a}
+body{--felt1:#3a2a8a;--felt2:#0e0626}
+.uc{--w:64px;position:relative;width:var(--w);height:calc(var(--w)*1.45);border-radius:calc(var(--w)*.13);background:var(--k);border:calc(var(--w)*.055) solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.3);flex:none;overflow:hidden;color:#fff;cursor:pointer;transition:transform .15s,filter .2s,box-shadow .15s}
+.uc::before{content:'';position:absolute;left:12%;right:12%;top:18%;bottom:18%;background:#fff;border-radius:50%;transform:rotate(28deg);box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.uc .v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 italic calc(var(--w)*.5)/1 "Trebuchet MS",Impact,sans-serif;color:var(--k);text-shadow:2px 2px 0 rgba(0,0,0,.18);letter-spacing:-.04em}
+.uc .s{position:absolute;left:7%;top:4%;font:900 italic calc(var(--w)*.22)/1 "Trebuchet MS",sans-serif;text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.uc .s.b{left:auto;top:auto;right:7%;bottom:4%;transform:rotate(180deg)}
+.uc.w{--k:#151022}
+.uc.w::before{background:conic-gradient(#e8304a 0 25%,#2a7ae8 0 50%,#22b85a 0 75%,#ffc928 0)}
+.uc.w .v{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 6px rgba(0,0,0,.6);font-size:calc(var(--w)*.34)}
+.uc.w.p4 .v{font-size:calc(var(--w)*.48)}
+.uc.back{--k:#151022}.uc.back::before{background:#e8304a;transform:rotate(28deg)}.uc.back .v{color:#ffc928;font-size:calc(var(--w)*.3);text-shadow:0 2px 0 rgba(0,0,0,.4)}.uc.back .s{display:none}
+.uc.ok{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,255,255,.75);transform:translateY(-14px)}
+.uc.no{filter:brightness(.5) saturate(.6)}
+.uc.mini{--w:26px;border-width:2px}.uc.mini .v,.uc.mini .s{display:none}
+.opps{display:flex;justify-content:space-around;width:100%;max-width:560px;gap:6px}
+.op{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(0,0,0,.22);border-radius:16px;padding:8px 10px;min-width:96px;position:relative}
+.op .fan{display:flex}.op .fan .uc{margin-left:-14px}.op .fan .uc:first-child{margin-left:0}
+.op .n{font:900 18px "Trebuchet MS",system-ui}
+.op.turn{box-shadow:0 0 0 3px #ffd23f,0 0 18px rgba(255,210,63,.6)}
+.op.one .n{color:#ff5a6e}
+.center{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;position:relative;width:100%}
+#ring{position:absolute;width:190px;height:190px;border-radius:50%;border:6px dashed var(--cur,#fff);opacity:.55;animation:spin 9s linear infinite}
+#ring.rev{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#drawP{position:relative}#drawP .uc{--w:78px}
+#disc{position:relative;width:78px;height:113px}#disc .uc{position:absolute;left:0;top:0;--w:78px;cursor:default}
+#curC{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font:900 12px system-ui;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:var(--cur);color:#fff;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.acts{display:flex;gap:8px;justify-content:center;margin:6px 0 4px;min-height:48px}
+#bCall{background:linear-gradient(#ff5a8a,#c0185a);color:#fff;box-shadow:0 4px 0 #6a0a30;opacity:.35}
+#bCall.go{opacity:1;animation:glow .5s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 4px 0 #6a0a30,0 0 26px 8px rgba(255,90,140,.9);transform:scale(1.07)}}
+.hand{display:flex;justify-content:center;align-items:flex-end;min-height:118px;width:100%;max-width:560px;overflow-x:auto;overflow-y:visible;padding:18px 6px 6px}
+.hand .uc{margin-left:var(--ov,4px)}.hand .uc:first-child{margin-left:0}
+#picker{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;background:rgba(6,4,20,.6)}
+#picker.on{display:flex}
+#picker .box{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px;background:#1a0f3a;border-radius:24px;width:300px}
+#picker h3{grid-column:1/-1;text-align:center;font:900 20px "Trebuchet MS",system-ui}
+#picker button{height:96px;border-radius:18px;font:900 18px system-ui;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+#curC{bottom:auto;top:calc(50% + 66px)}
+
+</style>
+</head>
+<body data-s="menu">
+<a id="back" href="index.html" aria-label="Ana sayfaya dön">← OYUN</a>
+<button id="mute" aria-label="Sesi aç/kapat">♪</button>
+<section class="scr on" id="menu"><div class="in">
+  <div class="title">SON<b>KART</b></div>
+  <p class="sub">Rengi ya da sayıyı eşleştir, özel kartlarla rakibi durdur, elindeki kartları ilk sen bitir!</p>
+  <div class="lbl">MASA</div><div class="seg" id="sMode"></div>
+  <button class="btn big" id="bStart">▶ OYNA</button>
+  <p class="sub" id="mBest"></p>
+  <div class="howto">Oynanabilir kartlar <b>parlar</b>. <b>+2</b> ve <b>+4</b> sıradakine kart çektirir, <b>⊘ PAS</b> sırayı atlatır, <b>⇄ YÖN</b> yönü çevirir, <b>RENK</b> ile rengi sen seçersin. Tek kartın kalınca <b>SON KART!</b> butonuna bas, yoksa 2 kart cezası!</div>
+</div></section>
+<div id="game">
+  <div class="opps" id="opps"></div>
+  <div class="center"><div id="ring"></div><div id="drawP"></div><div id="disc"></div><span id="curC">KIRMIZI</span></div>
+  <div class="acts"><button class="tbtn" id="bDraw">🂠 ÇEK</button><button class="tbtn hide" id="bPass">GEÇ ▶</button><button class="tbtn" id="bCall">SON KART!</button></div>
+  <div class="hand" id="hand"></div>
+</div>
+<div id="picker"><div class="box"><h3>RENK SEÇ</h3><button data-c="r" style="background:#e8304a">KIRMIZI</button><button data-c="y" style="background:#ffc928">SARI</button><button data-c="g" style="background:#22b85a">YEŞİL</button><button data-c="b" style="background:#2a7ae8">MAVİ</button></div></div>
+
+<div id="res"><div class="box"><h2 id="rT"></h2><div class="sc" id="rS"></div><div class="un" id="rU"></div><span class="rec hide" id="rRec">★ YENİ REKOR</span><div class="ln" id="rL"></div><button class="btn big" id="rAgain">↻ TEKRAR</button><button class="btn ghost" id="rMenu">Menü</button></div></div>
+<div id="fly"></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== OYUN kart masası: shared helpers for all DOM card games ===== */
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search), DEMO = params.has('demo');
+const G = { state: 'menu', speed: 1, run: 0, busy: false };
+function setState(s) { G.state = s; document.body.dataset.s = s; document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', s === 'menu' && e.id === 'menu')); }
+const sleep = ms => new Promise(res => { const t = G.run; setTimeout(() => { if (t === G.run) res(); }, ms / G.speed); });
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function stat(key, fn) { const s = load('oyun_stats', {}) || {}; s.v = 1; s[key] = s[key] || {}; if (fn) fn(s[key]); save('oyun_stats', s); return s[key]; }
+function getStat(key) { return (load('oyun_stats', {}) || {})[key] || {}; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const up = s => s.toLocaleUpperCase('tr-TR');
+/* ---- audio: card flips are filtered noise bursts, the rest are synth tones ---- */
+const AU = {
+  c: null, on: load('oyun_sound', 1) !== 0, nb: null,
+  init() { if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } try { this.c = new (window.AudioContext || window.webkitAudioContext)(); const n = this.c.sampleRate * .25, b = this.c.createBuffer(1, n, this.c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.nb = b; } catch (e) {} },
+  tone(f, d, type, v, f2, delay) { if (!this.on || !this.c) return; const c = this.c, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .03); },
+  noise(d, freq, v, delay) { if (!this.on || !this.c || !this.nb) return; const c = this.c, t = c.currentTime + (delay || 0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + d + .02); },
+  flip() { this.noise(.07, 2600, .35); this.tone(1200, .03, 'triangle', .04); },
+  deal(n) { for (let i = 0; i < (n || 1); i++) this.noise(.06, 3200, .28, i * .07); },
+  place() { this.noise(.09, 900, .45); this.tone(180, .06, 'sine', .12); },
+  good() { this.tone(660, .09, 'triangle', .2); this.tone(990, .14, 'triangle', .2, 0, .06); },
+  combo(n) { const f = 520 * Math.pow(1.06, Math.min(n, 18)); this.tone(f, .1, 'triangle', .2); this.tone(f * 1.5, .14, 'triangle', .16, 0, .05); },
+  error() { this.tone(160, .22, 'square', .14, 110); vib(40); },
+  win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, i > 3 ? .4 : .18, 'triangle', .22, 0, i * .11)); },
+  lose() { [392, 330, 262].forEach((f, i) => this.tone(f, .3, 'sawtooth', .12, f * .9, i * .18)); },
+  big() { this.tone(220, .5, 'sawtooth', .18, 440); [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, .22, 'triangle', .2, 0, .08 + i * .07)); this.noise(.4, 1800, .3, .05); },
+  shuffle() { for (let i = 0; i < 8; i++) this.noise(.04, 2400 + Math.random() * 1200, .2, i * .035); },
+  click() { this.tone(700, .04, 'triangle', .08); },
+  tick() { this.tone(1300, .05, 'square', .1); }
+};
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+addEventListener('pointerdown', () => AU.init(), { capture: true }); addEventListener('keydown', () => AU.init(), { capture: true });
+function setMute() { const m = $('mute'); m.textContent = AU.on ? '♪' : '✕'; m.classList.toggle('off', !AU.on); }
+$('mute').addEventListener('click', e => { e.stopPropagation(); AU.on = !AU.on; save('oyun_sound', AU.on ? 1 : 0); setMute(); AU.click(); }); setMute();
+let tt = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1700); }
+function banner(txt, cls, sub) { const b = document.createElement('div'); b.className = 'banner ' + (cls || ''); b.innerHTML = txt + (sub ? '<small>' + sub + '</small>' : ''); document.body.appendChild(b); setTimeout(() => b.remove(), 1250 / Math.max(1, G.speed * .5)); }
+function bubble(el, txt, ms) { const r = el.getBoundingClientRect(), b = document.createElement('div'); b.className = 'bub'; b.textContent = txt; document.body.appendChild(b); const w = b.offsetWidth; b.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; b.style.top = Math.max(50, r.top - 30) + 'px'; setTimeout(() => b.remove(), (ms || 1100) / G.speed); }
+function seg(id, opts, val, onCh) { const el = $(id); el.innerHTML = ''; opts.forEach(([v, l]) => { const b = document.createElement('button'); b.textContent = l; b.dataset.v = v; if (String(v) === String(val)) b.classList.add('on'); b.addEventListener('click', () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); AU.click(); onCh(v); }); el.appendChild(b); }); }
+/* ---- confetti ---- */
+const FX = (() => { const c = $('fx'), x = c.getContext('2d'); let P = [], W = 0, H = 0, D = 1;
+  function size() { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; } size(); addEventListener('resize', size);
+  const cols = ['#ffd23f', '#ff3d8b', '#25e8ff', '#6dff9a', '#b57bff', '#fff'];
+  function step(dt) { x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); P = P.filter(p => (p.l -= dt) > 0 && p.y < H + 30); for (const p of P) { p.vy += 620 * dt; p.vx *= .99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = Math.min(1, p.l); x.fillStyle = p.k; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }
+  return { burst(n, xx, yy) { for (let i = 0; i < n; i++) P.push({ x: xx == null ? W * (.2 + Math.random() * .6) : xx, y: yy == null ? H * .35 : yy, vx: (Math.random() - .5) * 560, vy: -200 - Math.random() * 520, r: Math.random() * 6, vr: (Math.random() - .5) * 12, s: 5 + Math.random() * 7, k: cols[i % cols.length], l: 2 + Math.random() }); }, step }; })();
+/* ---- cards ---- */
+const SUITS = ['S', 'H', 'D', 'C'], SUIT_TR = { S: 'Maça', H: 'Kupa', D: 'Karo', C: 'Sinek' }, SUIT_CH = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const isRed = s => s === 'H' || s === 'D';
+const RL = r => r === 1 || r === 14 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r);
+const cname = c => c.j ? 'Joker' : SUIT_CH[c.s] + RL(c.r);
+let CID = 0;
+function newDeck(o) { o = o || {}; const d = [], min = o.min || 2; for (const s of SUITS) { if (o.min) { for (let r = min; r <= 13; r++) d.push({ r, s, id: ++CID }); d.push({ r: 1, s, id: ++CID }); } else for (let r = 1; r <= 13; r++) d.push({ r, s, id: ++CID }); } for (let i = 0; i < (o.jokers || 0); i++) d.push({ j: true, r: 0, s: 'J', id: ++CID }); return shuffle(d); }
+(() => { const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('style', 'position:absolute;width:0;height:0'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<symbol id="su-H" viewBox="0 0 100 100"><path fill="currentColor" d="M50 90C22 68 5 50 5 30 5 15 17 5 30 5c9 0 16 5 20 13 4-8 11-13 20-13 13 0 25 10 25 25 0 20-17 38-45 60z"/></symbol>' +
+    '<symbol id="su-D" viewBox="0 0 100 100"><path fill="currentColor" d="M50 3 86 50 50 97 14 50z"/></symbol>' +
+    '<symbol id="su-S" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4C36 24 8 38 8 60c0 13 10 22 22 22 8 0 14-4 17-9-1 9-5 16-12 22h30c-7-6-11-13-12-22 3 5 9 9 17 9 12 0 22-9 22-22 0-22-28-36-42-56z"/></symbol>' +
+    '<symbol id="su-C" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="27" r="20"/><circle cx="27" cy="58" r="20"/><circle cx="73" cy="58" r="20"/><circle cx="50" cy="52" r="12"/><path d="M46 56c0 18-4 29-12 39h32c-8-10-12-21-12-39z"/></g></symbol>';
+  document.body.prepend(s); })();
+const SV = s => '<svg viewBox="0 0 100 100"><use href="#su-' + s + '"/></svg>';
+function cardHTML(c) {
+  if (c.j) return '<div class="jk"><span>★</span>JOKER</div>';
+  const l = RL(c.r), t = l === '10' ? ' t' : '', cor = '<div class="cr' + t + '"><b>' + l + '</b>' + SV(c.s) + '</div>';
+  let mid; if (c.r >= 11 && c.r <= 13) mid = '<div class="cc f"><i>' + { 11: 'VALE', 12: 'KIZ', 13: 'PAPAZ' }[c.r] + '</i><b>' + l + '</b>' + SV(c.s) + '</div>'; else mid = '<div class="cc' + (c.r === 1 || c.r === 14 ? ' ace' : '') + '">' + SV(c.s) + '</div>';
+  return cor + mid + cor.replace('class="cr', 'class="cr b');
+}
+/* make a card element; o.face (default true), o.mini, o.w (px) */
+function cardEl(c, o) { o = o || {}; const e = document.createElement('div'); e.className = 'cd' + (c.j ? ' joker' : isRed(c.s) ? ' red' : '') + (o.mini ? ' mini' : '') + (o.face === false ? ' back' : ''); e.innerHTML = cardHTML(c); e.dataset.id = c.id; if (o.w) e.style.setProperty('--w', o.w + 'px'); return e; }
+function setFace(e, face) { e.classList.toggle('back', !face); }
+/* fly a ghost card from one element/rect to another; resolves when landed */
+function fly(from, to, c, o) { o = o || {}; let a = from.getBoundingClientRect ? from.getBoundingClientRect() : from, b = to.getBoundingClientRect ? to.getBoundingClientRect() : to;
+  const fit = (r, w) => { const h = w * 1.42; return { left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - h / 2, width: w, height: h }; };
+  const cw = o.w || 60; if (a.width > cw * 1.7) a = fit(a, cw); if (o.w || b.width > a.width * 1.7) b = fit(b, o.w || a.width);
+  const g = c && c.nodeType ? c : cardEl(c, { face: o.face !== false, mini: o.mini }); g.classList.remove('ghost', 'hl', 'sel', 'dim', 'lift'); g.style.position = 'absolute'; g.style.left = b.left + 'px'; g.style.top = b.top + 'px'; g.style.setProperty('--w', b.width + 'px'); g.style.margin = '0'; $('fly').appendChild(g);
+  const sx = a.width / b.width, dx = a.left - b.left, dy = a.top - b.top, rot = o.rot == null ? (Math.random() - .5) * 14 : o.rot, dur = (o.ms || 320) / G.speed;
+  if (o.flipTo != null) setTimeout(() => setFace(g, o.flipTo), dur * .45);
+  return new Promise(res => { const an = g.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot * .3}deg)`, offset: .8 }, { transform: 'translate(0,0) scale(1) rotate(0deg)' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.3,1)' }); an.onfinish = () => { g.remove(); res(); }; setTimeout(() => { if (g.isConnected) { g.remove(); res(); } }, dur + 400); }); }
+/* result overlay */
+function showResult(o) { $('rT').textContent = o.title; $('rT').className = o.lose ? 'lose' : ''; $('rS').textContent = o.score; $('rU').textContent = o.unit || ''; $('rRec').classList.toggle('hide', !o.rec); $('rL').innerHTML = o.html || ''; $('rAgain').textContent = o.again || '↻ TEKRAR'; setState('result'); if (o.lose) AU.lose(); else { AU.win(); FX.burst(o.rec ? 160 : 80); } if (o.rec) setTimeout(() => FX.burst(100), 500); vib(o.lose ? [80, 60, 80] : [40, 30, 40, 30, 120]); }
+function toMenu() { G.run++; G.busy = false; $('fly').innerHTML = ''; document.querySelectorAll('.banner,.bub').forEach(e => e.remove()); if (window.onMenu) onMenu(); setState('menu'); }
+$('rMenu').addEventListener('click', toMenu); $('rAgain').addEventListener('click', () => { if (window.onAgain) onAgain(); else startGame(); });
+$('bStart').addEventListener('click', () => startGame());
+function startCommon() { G.run++; G.busy = false; $('fly').innerHTML = ''; document.querySelectorAll('.banner,.bub').forEach(e => e.remove()); setState('play'); AU.shuffle(); }
+/* main loop: confetti + optional per-frame hook + demo autoplayer */
+let lastT = performance.now(), demoAcc = 0;
+function frame(now) { requestAnimationFrame(frame); const raw = Math.min(.1, (now - lastT) / 1000); lastT = now; const dt = raw * G.speed; if (window.onFrame) onFrame(dt);
+  if (DEMO) { demoAcc += dt; if (demoAcc > (window.DEMO_STEP || .7)) { demoAcc = 0; if (G.state === 'menu') startGame(); else if (G.state === 'result') { if (window.onAgain) onAgain(); else startGame(); } else if (window.demoTick && !G.busy) demoTick(); } }
+  FX.step(raw); }
+requestAnimationFrame(frame);
+addEventListener('keydown', e => { if (e.repeat) return; if (window.onKey && onKey(e)) { e.preventDefault(); return; } if (e.key === 'Enter' || e.key === ' ') { const b = G.state === 'menu' ? $('bStart') : G.state === 'result' ? $('rAgain') : null; if (b) { e.preventDefault(); b.click(); } } });
+function bestOf(key, score, lowerBetter) { let rec = false; const s = stat(key, o => { const b = o.best; rec = b != null && b !== 0 && (lowerBetter ? score < b : score > b); if (b == null || b === 0 || (lowerBetter ? score < b : score > b)) o.best = score; }); return { rec, best: s.best }; }
+
+/* ===== Son Kart ===== */
+const COL = { r: '#e8304a', y: '#ffc928', g: '#22b85a', b: '#2a7ae8', w: '#151022' }, CNAME = { r: 'KIRMIZI', y: 'SARI', g: 'YEŞİL', b: 'MAVİ' };
+const LAB = { pas: '⊘', yon: '⇄', renk: 'RENK', '+4': '+4' };
+const CFG = Object.assign({ n: 2 }, load('sonkart_cfg', {}));
+seg('sMode', [[2, '⚔ 1v1 Hızlı'], [4, '👥 4 Kişilik']], CFG.n, v => { CFG.n = +v; save('sonkart_cfg', CFG); });
+function menuBest() { const s = getStat('sonkart'); $('mBest').textContent = s.plays ? 'Galibiyet ' + (s.wins || 0) + '/' + s.plays + ' · En iyi el ' + (s.best || 0) + ' puan' : ''; } menuBest(); window.onMenu = menuBest;
+let S = null, UID = 0;
+function deck() { const d = []; for (const c of 'rygb') { d.push({ c, v: '0' }); for (let k = 0; k < 2; k++) { for (let n = 1; n <= 9; n++) d.push({ c, v: String(n) }); d.push({ c, v: '+2' }, { c, v: 'pas' }, { c, v: 'yon' }); } } for (let k = 0; k < 4; k++) d.push({ c: 'w', v: 'renk' }, { c: 'w', v: '+4' }); d.forEach(x => x.id = ++UID); return shuffle(d); }
+function ucEl(k, o) { o = o || {}; const e = document.createElement('div'); if (o.back) { e.className = 'uc back' + (o.mini ? ' mini' : ''); e.innerHTML = '<div class="v">SON<br>KART</div>'; e.querySelector('.v').style.cssText = 'text-align:center;line-height:.95'; return e; }
+  const l = LAB[k.v] || k.v; e.className = 'uc' + (k.c === 'w' ? ' w' + (k.v === '+4' ? ' p4' : '') : '') + (o.mini ? ' mini' : ''); e.style.setProperty('--k', COL[k.c]); e.innerHTML = '<span class="s">' + l + '</span><div class="v">' + l + '</div><span class="s b">' + l + '</span>'; e.dataset.id = k.id; return e; }
+const pts = k => /^\d$/.test(k.v) ? +k.v : k.c === 'w' ? 50 : 20;
+const topC = () => S.disc[S.disc.length - 1];
+const canPlay = k => k.c === 'w' || k.c === S.color || k.v === topC().v;
+const NAMES = ['SEN', 'RAKİP', 'BOT 2', 'BOT 3'], AV = ['🙂', '🤖', '👾', '🦊'];
+function startGame() { startCommon(); const n = CFG.n; S = { n, deck: deck(), disc: [], hands: Array.from({ length: n }, () => []), turn: 0, dir: 1, drew: null, called: false, callT: 0, seats: n === 2 ? [1] : [1, 2, 3] };
+  for (let i = 0; i < 7; i++) for (let p = 0; p < n; p++) S.hands[p].push(S.deck.pop());
+  let f; while (true) { f = S.deck.pop(); if (/^\d$/.test(f.v)) break; S.deck.unshift(f); } S.disc.push(f); S.color = f.c; AU.deal(6); render(); }
+function draw(p, k) { const got = []; for (let i = 0; i < k; i++) { if (!S.deck.length) { const t = S.disc.pop(); S.deck = shuffle(S.disc); S.disc = [t]; toast('🔀 Deste karıldı'); if (!S.deck.length) break; } got.push(S.deck.pop()); } S.hands[p].push(...got); if (p === 0 && S.hands[0].length > 1) S.called = false; return got; }
+function render() {
+  const o = $('opps'); o.innerHTML = ''; S.seats.forEach(p => { const d = document.createElement('div'); d.className = 'op' + (S.turn === p ? ' turn' : '') + (S.hands[p].length === 1 ? ' one' : ''); d.id = 'op' + p; const f = document.createElement('div'); f.className = 'fan'; for (let i = 0; i < Math.min(5, S.hands[p].length); i++) f.appendChild(ucEl(null, { back: true, mini: true })); d.innerHTML = '<div class="who"><div class="av">' + AV[p] + '</div>' + NAMES[p] + '</div>'; d.appendChild(f); const n = document.createElement('div'); n.className = 'n'; n.textContent = S.hands[p].length + ' kart'; d.appendChild(n); o.appendChild(d); });
+  $('drawP').innerHTML = ''; const dp = ucEl(null, { back: true }); dp.style.setProperty('--w', '78px'); $('drawP').appendChild(dp); dp.onclick = tapDraw;
+  const di = $('disc'); di.innerHTML = ''; S.disc.slice(-3).forEach((k, i, a) => { const e = ucEl(k); e.style.transform = 'rotate(' + (((k.id * 53) % 21) - 10) + 'deg)'; di.appendChild(e); });
+  document.body.style.setProperty('--cur', COL[S.color]); $('curC').textContent = CNAME[S.color] + (S.n > 2 ? (S.dir > 0 ? ' ↻' : ' ↺') : ''); $('ring').classList.toggle('rev', S.dir < 0);
+  const my = S.turn === 0 && G.state === 'play' && !G.busy, h = $('hand'); h.innerHTML = ''; const hand = S.hands[0], n = hand.length, avail = Math.min(innerWidth, 560) - 20, w = n > 9 ? 58 : 64; const ov = n > 1 ? Math.min(6, (avail - w) / (n - 1) - w) : 0; h.style.setProperty('--ov', Math.max(-w + 22, ov) + 'px'); h.style.justifyContent = (n - 1) * Math.max(22, w + ov) + w > avail ? 'flex-start' : 'center';
+  hand.forEach(k => { const e = ucEl(k); e.style.setProperty('--w', w + 'px'); if (my) e.classList.add(S.drew ? (k === S.drew && canPlay(k) ? 'ok' : 'no') : canPlay(k) ? 'ok' : 'no'); e.onclick = () => tapCard(k); h.appendChild(e); });
+  const any = my && !S.drew && hand.some(canPlay); $('bDraw').disabled = !my || !!S.drew; $('bDraw').classList.toggle('hot', my && !S.drew && !any); $('bPass').classList.toggle('hide', !(my && S.drew)); 
+  $('bCall').classList.toggle('go', !S.called && ((S.hands[0].length === 1 && S.callT > 0) || (my && S.hands[0].length === 2 && hand.some(canPlay))));
+}
+function tapCard(k) { if (G.state !== 'play' || G.busy || S.turn !== 0) return; if (S.drew && k !== S.drew) { AU.error(); return; } if (!canPlay(k)) { AU.error(); const e = $('hand').querySelector('[data-id="' + k.id + '"]'); if (e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); } return; } if (k.c === 'w') pickColor().then(c => play(0, k, c)); else play(0, k); }
+function pickColor() { return new Promise(res => { G.busy = true; $('picker').classList.add('on'); $('picker').querySelectorAll('button').forEach(b => b.onclick = () => { $('picker').classList.remove('on'); G.busy = false; AU.click(); res(b.dataset.c); }); if (DEMO) setTimeout(() => { const b = $('picker').querySelector('[data-c="' + bestColor(0) + '"]'); if (b && $('picker').classList.contains('on')) b.click(); }, 400 / G.speed); }); }
+async function tapDraw() { if (G.state !== 'play' || G.busy || S.turn !== 0 || S.drew) return; G.busy = true; const run = G.run; const [k] = draw(0, 1); AU.flip(); await fly($('drawP'), $('hand'), ucEl(null, { back: true }), { ms: 260, w: 60 }); if (run !== G.run) return; G.busy = false; if (k && canPlay(k)) { S.drew = k; render(); toast('Çektiğin kart oynanabilir!'); } else { render(); await sleep(350); if (run !== G.run) return; endTurn(1); } }
+$('bDraw').onclick = tapDraw; $('bPass').onclick = () => { if (S && S.drew && S.turn === 0 && !G.busy) { S.drew = null; endTurn(1); } };
+$('bCall').onclick = () => { if (!S || G.state !== 'play') return; if (S.called) return; if (S.hands[0].length <= 2 && (S.hands[0].length === 1 || S.turn === 0)) { S.called = true; S.callT = 0; banner('SON KART!', 'cyan'); AU.big(); vib([40, 30, 80]); render(); } else { AU.error(); toast('Henüz değil!'); } };
+function bestColor(p) { const c = { r: 0, y: 0, g: 0, b: 0 }; S.hands[p].forEach(k => { if (k.c !== 'w') c[k.c] += 1 + (/^\d$/.test(k.v) ? 0 : .5); }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; }
+const nextOf = (p, k) => (p + S.dir * (k || 1) + S.n * 4) % S.n;
+async function play(p, k, color) {
+  const run = G.run; G.busy = true; const hand = S.hands[p], i = hand.indexOf(k); hand.splice(i, 1); S.drew = null;
+  const src = p === 0 ? $('hand').querySelector('[data-id="' + k.id + '"]') : $('op' + p); if (p === 0 && src) src.style.visibility = 'hidden';
+  const g = ucEl(k); await fly(src || $('disc'), $('disc'), g, { ms: 300, w: 78 }); if (run !== G.run) return; S.disc.push(k); S.color = k.c === 'w' ? color : k.c; AU.place(); if (p === 0) vib(15);
+  let skip = 0, give = 0; if (k.v === 'pas') skip = 1; if (k.v === 'yon') { if (S.n === 2) skip = 1; else S.dir *= -1; } if (k.v === '+2') { give = 2; skip = 1; } if (k.v === '+4') { give = 4; skip = 1; }
+  if (k.c === 'w') banner(CNAME[S.color], '', k.v === '+4' ? '+4 KART!' : 'RENK SEÇİLDİ'); else if (give) banner('+' + give, 'red'); else if (k.v === 'pas') banner('PAS!', 'cyan'); else if (k.v === 'yon') banner('⇄ YÖN', 'cyan');
+  if (p === 0) { if (hand.length === 1 && !S.called) S.callT = 2.6; if (!/^\d$/.test(k.v)) AU.combo(4); }
+  else if (hand.length === 1) { if (Math.random() < .88) bubble($('op' + p), 'SON KART!', 1300); else { draw(p, 2); toast('🤖 ' + NAMES[p] + ' "SON KART" demeyi unuttu! +2'); } }
+  render(); if (!hand.length) return endRound(p);
+  if (give) { const v = nextOf(p); await sleep(250); if (run !== G.run) return; draw(v, give); AU.deal(give); if (v === 0) { vib([50, 40, 50]); toast('+' + give + ' kart çektin!'); } else bubble($('op' + v), '+' + give + ' 😩'); }
+  await sleep(200); if (run !== G.run) return; endTurn(1 + skip);
+}
+function endTurn(step) { S.turn = nextOf(S.turn, step); S.drew = null; G.busy = false; render(); if (S.turn !== 0) aiTurn(); }
+function aiChoose(p) { const h = S.hands[p], ok = h.filter(canPlay); if (!ok.length) return null; const nx = S.hands[nextOf(p)].length, cnt = {}; h.forEach(k => cnt[k.c] = (cnt[k.c] || 0) + 1);
+  const score = k => { let s = 0; if (k.c === 'w') s -= 30 + (k.v === '+4' ? 5 : 0); else s += cnt[k.c] * 3; if (nx <= 2 && (k.v === '+2' || k.v === 'pas' || k.v === '+4' || k.v === 'yon')) s += 40; if (!/^\d$/.test(k.v) && k.c !== 'w') s += 4; if (/^\d$/.test(k.v)) s += +k.v * .3; return s; };
+  return ok.sort((a, b) => score(b) - score(a))[0]; }
+async function aiTurn() { const run = G.run, p = S.turn; G.busy = true; render(); await sleep(700 + Math.random() * 500); if (run !== G.run || G.state !== 'play') return;
+  let k = aiChoose(p); if (!k) { const [d] = draw(p, 1); AU.flip(); render(); await sleep(400); if (run !== G.run) return; if (d && canPlay(d)) k = d; else { G.busy = false; return endTurn(1); } }
+  play(p, k, k.c === 'w' ? bestColor(p) : null); }
+window.onFrame = dt => { if (S && S.callT > 0 && G.state === 'play') { S.callT -= dt; if (S.callT <= 0) { S.callT = 0; if (S.hands[0].length === 1 && !S.called) { draw(0, 2); banner('UNUTTUN!', 'red', 'SON KART demedin · +2'); AU.error(); render(); } else render(); } } };
+function endRound(w) { const p = S.hands.reduce((a, h, i) => i === w ? a : a + h.reduce((x, k) => x + pts(k), 0), 0); G.busy = true;
+  if (w === 0) { const r = bestOf('sonkart', p); stat('sonkart', o => { o.plays = (o.plays || 0) + 1; o.wins = (o.wins || 0) + 1; }); showResult({ title: 'KAZANDIN!', score: p, unit: 'PUAN (rakiplerin elindeki kartlar)', rec: r.rec, html: 'En iyi el: ' + r.best + ' puan', again: '↻ YENİ EL' }); }
+  else { stat('sonkart', o => { o.plays = (o.plays || 0) + 1; }); showResult({ title: NAMES[w] + ' BİTİRDİ', lose: true, score: S.hands[0].length, unit: 'KART ELİNDE KALDI', html: 'Elindeki kartlar ' + S.hands[0].reduce((x, k) => x + pts(k), 0) + ' puan ediyordu. Bir daha!', again: '↻ RÖVANŞ' }); } }
+window.demoTick = () => { if (G.state !== 'play' || G.busy || S.turn !== 0) return; if (S.hands[0].length <= 2 && !S.called && S.hands[0].some(canPlay)) $('bCall').click(); if (S.drew) { tapCard(S.drew); return; } const k = aiChoose(0); if (k) tapCard(k); else tapDraw(); };
+window.__game = { G, setSpeed: s => { G.speed = s; }, get S() { return S; }, canPlay, aiChoose, startGame, tapDraw, render };
+
+</script>
+</body>
+</html>
