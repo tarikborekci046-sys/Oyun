@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3a0f6a">
+<meta name="description" content="Yasaklı kelimeleri kullanmadan anlat! Takımlarla oynanan parti oyunu.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Yasak Kelime · OYUN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff;background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#back{position:fixed;z-index:20;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px);text-decoration:none;color:#fff;font:800 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;padding:10px 13px;border-radius:999px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#mute{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:18px}
+#mute.off{opacity:.5}
+#pause{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 58px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:15px;font-weight:900;display:none}
+body[data-s=play] #pause{display:block}
+body[data-s=play] #back{opacity:.55}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 62px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr.on{display:flex;animation:scrIn .28s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.in{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:auto 0}
+.title{text-align:center;font:900 italic clamp(44px,14vw,76px)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;text-shadow:0 5px 0 rgba(0,0,0,.28),0 0 34px var(--glow)}
+.title b{display:block;color:var(--acc)}
+.sub{text-align:center;font-weight:700;opacity:.86;font-size:15px;line-height:1.4}
+.lbl{font:900 11px system-ui;letter-spacing:.18em;opacity:.7;margin:2px 4px -8px}
+.seg{display:flex;gap:6px;background:rgba(0,0,0,.24);padding:5px;border-radius:16px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;font-weight:900;font-size:15px;letter-spacing:.02em;opacity:.8;min-height:44px}
+.seg button.on{background:#fff;color:var(--ink);opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:14px 18px;border-radius:20px;font:900 20px/1.1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;color:#2a1000;background:linear-gradient(#ffe266,#ff9a1f);box-shadow:0 6px 0 #a85200,0 10px 24px rgba(0,0,0,.25);transition:transform .08s}
+.btn:active,.btn.press{transform:translateY(4px);box-shadow:0 2px 0 #a85200}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:16px;min-height:50px}
+.btn.big{min-height:72px;font-size:24px}
+.btn.g{background:linear-gradient(#5dff9a,#16c060);color:#003a17;box-shadow:0 6px 0 #087a38}
+.btn.r{background:linear-gradient(#ff7a8a,#e02a44);color:#fff;box-shadow:0 6px 0 #8a0a1e}
+.btn.a{background:linear-gradient(#ffe266,#ffb020);color:#3a2200;box-shadow:0 6px 0 #a86a00}
+.btn.g:active{box-shadow:0 2px 0 #087a38}.btn.r:active{box-shadow:0 2px 0 #8a0a1e}.btn.a:active{box-shadow:0 2px 0 #a86a00}
+.btn small{display:block;font-size:12px;opacity:.75;letter-spacing:.08em}
+.btn[disabled]{filter:grayscale(.8);opacity:.5}
+.howto{background:rgba(0,0,0,.2);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;font-weight:600;opacity:.92}
+.howto b{color:var(--acc)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:560px}
+.chip{background:rgba(0,0,0,.25);border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.timer{position:relative;font:900 34px/1 "Trebuchet MS",system-ui,sans-serif;min-width:84px;text-align:center;padding:8px 12px;border-radius:18px;background:rgba(0,0,0,.28);font-feature-settings:"tnum"}
+body.urgent .timer{background:#e02a44;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.tbar{width:100%;max-width:560px;height:8px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden;margin:8px 0 4px}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--acc),#fff);border-radius:9px}
+body.urgent .tbar i{background:linear-gradient(90deg,#ff3a55,#ffb020)}
+.list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:34vh;overflow:auto;padding:2px}
+.it{padding:6px 10px;border-radius:10px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12)}
+.it.ok{background:rgba(40,220,120,.25);box-shadow:inset 0 0 0 2px rgba(80,255,150,.6)}
+.it.no{background:rgba(255,60,90,.25);box-shadow:inset 0 0 0 2px rgba(255,90,110,.7);text-decoration:line-through}
+.it.pas{background:rgba(255,190,40,.18);box-shadow:inset 0 0 0 2px rgba(255,200,60,.5);opacity:.85}
+.it.end{opacity:.55}
+.board{display:flex;gap:10px}
+.team{flex:1;border-radius:18px;padding:12px;background:rgba(0,0,0,.24);text-align:center;position:relative;overflow:hidden}
+.team .n{font:900 13px system-ui;letter-spacing:.16em;opacity:.85}
+.team .s{font:900 40px/1.1 "Trebuchet MS",system-ui,sans-serif}
+.team .p{height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}.team .p i{display:block;height:100%;background:currentColor}
+.team.A{color:#5ae8ff}.team.B{color:#ff7ac0}.team.lead{box-shadow:inset 0 0 0 3px currentColor}
+.team .n,.team .s{color:#fff}
+.big-num{text-align:center;font:900 clamp(64px,22vw,120px)/1 "Trebuchet MS",system-ui,sans-serif;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.rec{align-self:center;background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;font:900 14px system-ui;letter-spacing:.14em;padding:6px 14px;border-radius:999px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,30px);opacity:0;background:rgba(10,5,30,.92);padding:11px 18px;border-radius:999px;font-weight:800;font-size:14px;z-index:40;transition:.25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#pz{position:fixed;inset:0;z-index:25;background:rgba(8,4,24,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#pz.on{display:flex}
+#pz h2{font:900 italic 40px "Trebuchet MS",system-ui}
+.hand-team{text-align:center;font:900 italic clamp(56px,18vw,96px)/.95 "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.hand-team.A{color:#5ae8ff}.hand-team.B{color:#ff7ac0}
+.kick{align-self:center;font:900 12px system-ui;letter-spacing:.2em;background:rgba(0,0,0,.28);padding:7px 14px;border-radius:999px}
+.flash{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center;font:900 italic clamp(48px,16vw,110px) "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:.95}70%{opacity:.8}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--bg:radial-gradient(120% 90% at 50% 0%,#7a1fa8 0%,#3a0f6a 45%,#16052e 100%);--acc:#ffd23f;--glow:rgba(255,61,139,.6);--ink:#3a0f6a}
+.wcard{position:relative;width:100%;max-width:440px;align-self:center;background:linear-gradient(#fff,#f4ecff);color:#2a0c4e;border-radius:26px;padding:18px 18px 16px;box-shadow:0 10px 0 rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.35);text-align:center;transition:transform .15s}
+.wcard .w{font:900 clamp(34px,11vw,58px)/1.02 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;padding:10px 0 14px;word-break:break-word}
+.wcard .fl{font:900 11px system-ui;letter-spacing:.24em;color:#e02a44;border-top:3px dashed #e8d8ff;padding-top:10px;margin-bottom:6px}
+.wcard ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.wcard li{font:800 clamp(18px,5.4vw,24px)/1.15 system-ui;color:#5a2a7a;background:#f1e4ff;border-radius:12px;padding:7px 8px}
+.wcard.ok{animation:okA .3s}.wcard.no{animation:noA .4s}.wcard.pas{animation:paA .3s}
+@keyframes okA{50%{transform:translateY(-10px) scale(1.03);box-shadow:0 0 0 6px #3ddc84,0 18px 40px rgba(0,0,0,.35)}}
+@keyframes noA{20%,60%{transform:translateX(-12px) rotate(-2deg)}40%,80%{transform:translateX(12px) rotate(2deg)}}
+@keyframes paA{50%{transform:translateX(40px) rotate(4deg);opacity:.5}}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px;align-self:center}
+.acts .ok{grid-column:1/-1;min-height:86px;font-size:28px}
+.acts .btn{min-height:76px}
+.pl .in{gap:10px}
+.acts .btn{flex-direction:column;gap:3px}
+
+</style>
+</head>
+<body data-s="menu">
+<a id="back" href="index.html" aria-label="Ana sayfaya dön">← OYUN</a>
+<button id="mute" aria-label="Sesi aç/kapat">♪</button>
+<button id="pause" aria-label="Duraklat">❚❚</button>
+<section class="scr on" id="menu"><div class="in">
+  <div class="title">YASAK<b>KELİME</b></div>
+  <p class="sub">Kelimeyi anlat ama yasaklı kelimeleri sakın söyleme!</p>
+  <div class="lbl">OYUN MODU</div><div class="seg" id="sMode"></div>
+  <div class="lbl">TUR SÜRESİ</div><div class="seg" id="sTime"></div>
+  <div class="lbl">PAS HAKKI</div><div class="seg" id="sPass"></div>
+  <div id="tgtRow"><div class="lbl" style="margin-bottom:6px">HEDEF PUAN</div><div class="seg" id="sTarget"></div></div>
+  <button class="btn big" id="bStart" data-primary>▶ OYUNA BAŞLA</button>
+  <div class="howto">Anlatıcı kelimeyi <b>yasaklı 5 kelimeyi</b> kullanmadan anlatır. Takımı bilirse <b>DOĞRU +1</b>, yasaklı kelime ağızdan kaçarsa rakip takım <b>YASAK −1</b>’e basar. Zor kelimede <b>PAS</b> geç. <span id="deckInfo"></span></div>
+</div></section>
+
+<section class="scr" id="hand"><div class="in">
+  <span class="kick" id="hRound">1. TUR</span>
+  <p class="sub" style="letter-spacing:.2em;font-weight:900">SIRADAKİ</p>
+  <div class="hand-team A" id="hTeam">TAKIM A</div>
+  <p class="sub" id="hSub">Telefonu anlatıcıya verin. Diğerleri ekrana bakmasın!</p>
+  <div id="hBoard"></div>
+  <button class="btn big g" id="bReady" data-primary>Hazırsan Başla ▶</button>
+  <button class="btn ghost" id="bHMenu">Menüye dön</button>
+</div></section>
+
+<section class="scr pl" id="play"><div class="in">
+  <div class="bar"><span class="chip" id="pTeam">TAKIM A</span><div class="timer" data-timer>60</div><span class="chip" id="pScore">0 puan</span></div>
+  <div class="tbar"><i></i></div>
+  <div class="wcard" id="card"><div class="w" id="cW">KELİME</div><div class="fl">YASAKLI KELİMELER</div><ul id="cF"></ul></div>
+  <div class="acts">
+    <button class="btn r" id="bNo">✗ YASAK<small>−1</small></button>
+    <button class="btn a" id="bPas">↷ PAS<small id="pasLeft">3 HAK</small></button>
+    <button class="btn g ok" id="bOk">✓ DOĞRU<small>+1</small></button>
+  </div>
+</div></section>
+
+<section class="scr" id="recap"><div class="in">
+  <div class="title" style="font-size:clamp(36px,11vw,56px)">SÜRE<b>BİTTİ!</b></div>
+  <span class="kick" id="rTeam">TAKIM A</span>
+  <div class="big-num" id="rPts">+0</div>
+  <span class="rec hide" id="rRec">★ YENİ REKOR</span>
+  <p class="sub" id="rSum"></p>
+  <div class="list" id="rList"></div>
+  <div id="rBoard"></div>
+  <button class="btn big g" id="bNext" data-primary>Sıradaki Tur ▶</button>
+  <button class="btn ghost" id="bRMenu">Menü</button>
+</div></section>
+
+<section class="scr" id="win"><div class="in">
+  <span class="kick">🏆 OYUN BİTTİ</span>
+  <div class="hand-team A" id="wTeam">TAKIM A</div>
+  <div class="title" style="font-size:clamp(40px,12vw,64px)"><b>KAZANDI!</b></div>
+  <div id="wBoard"></div>
+  <p class="sub" id="wSum"></p>
+  <button class="btn big" id="bRematch" data-primary>↻ RÖVANŞ</button>
+  <button class="btn ghost" id="bWMenu">Menü</button>
+</div></section>
+
+<div id="pz"><h2>DURAKLATILDI</h2><p class="sub">Süre durdu. Hazır olunca devam edin.</p><button class="btn big" id="pzGo">▶ DEVAM</button></div>
+<div class="flash" id="flash"></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search), DEMO = params.has('demo');
+const G = { state: 'menu', speed: 1, paused: false };
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); G.state = id; document.body.dataset.s = id; if (id !== 'play') document.body.classList.remove('urgent'); const sc = $(id); if (sc) sc.scrollTop = 0; }
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function stat(key, fn) { const s = load('oyun_stats', {}) || {}; s.v = 1; s[key] = s[key] || {}; fn(s[key]); save('oyun_stats', s); return s[key]; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+const up = s => s.toLocaleUpperCase('tr-TR');
+/* persistent no-repeat deck: every item comes once before any repeat */
+function Deck(key, n) {
+  let d = load(key, null);
+  if (!d || d.n !== n || !Array.isArray(d.o) || d.o.length !== n || typeof d.p !== 'number') d = { n, o: shuffle([...Array(n).keys()]), p: 0, c: 0 };
+  return {
+    next() { if (d.p >= n) { const last = d.o[n - 1]; d.o = shuffle([...Array(n).keys()]); if (n > 1 && d.o[0] === last) [d.o[0], d.o[1]] = [d.o[1], d.o[0]]; d.p = 0; d.c = (d.c || 0) + 1; toast('🔀 Deste bitti, yeniden karıldı!'); } const v = d.o[d.p++]; save(key, d); return v; },
+    left() { return n - d.p; }, cycles() { return d.c || 0; }
+  };
+}
+/* ---- audio (Web Audio, no files) ---- */
+const AU = {
+  c: null, on: load('oyun_sound', 1) !== 0,
+  init() { if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } try { this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} },
+  tone(f, d, type, v, f2, delay) { if (!this.on || !this.c) return; const c = this.c, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03); },
+  good() { this.tone(660, .1, 'triangle', .22); this.tone(990, .16, 'triangle', .22, 0, .07); },
+  bad() { this.tone(140, .5, 'sawtooth', .26, 95); this.tone(148, .5, 'square', .12, 100); },
+  pass() { this.tone(520, .14, 'sine', .18, 330); },
+  tick(u) { this.tone(u ? 1400 : 900, u ? .07 : .05, 'square', u ? .16 : .09); },
+  beep(hi) { this.tone(hi ? 1046 : 523, hi ? .35 : .16, 'triangle', .26); },
+  end() { this.tone(330, .7, 'sawtooth', .2, 220); this.tone(415, .7, 'square', .1, 277); },
+  fanfare() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, i > 3 ? .4 : .2, 'triangle', .22, 0, i * .12)); },
+  click() { this.tone(700, .04, 'triangle', .1); }
+};
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function setMute() { const m = $('mute'); m.textContent = AU.on ? '♪' : '✕'; m.classList.toggle('off', !AU.on); }
+addEventListener('pointerdown', () => AU.init(), { capture: true }); addEventListener('keydown', () => AU.init(), { capture: true });
+$('mute').addEventListener('click', e => { e.stopPropagation(); AU.on = !AU.on; save('oyun_sound', AU.on ? 1 : 0); setMute(); AU.click(); }); setMute();
+let tt = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); }
+/* ---- segmented settings ---- */
+function seg(id, opts, val, onCh) { const el = $(id); el.innerHTML = ''; opts.forEach(([v, l]) => { const b = document.createElement('button'); b.textContent = l; b.dataset.v = v; if (String(v) === String(val)) b.classList.add('on'); b.addEventListener('click', () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); AU.click(); onCh(v); }); el.appendChild(b); }); }
+/* ---- round timer (game time scales with G.speed for demos/tests) ---- */
+const T = { left: 0, total: 0, run: false, lastS: 0, onEnd: null,
+  start(sec, onEnd) { this.total = this.left = sec; this.run = true; this.lastS = Math.ceil(sec); this.onEnd = onEnd; G.paused = false; paintTimer(); },
+  stop() { this.run = false; document.body.classList.remove('urgent'); } };
+function fmtT(s) { s = Math.ceil(s); return s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s); }
+function paintTimer() { document.querySelectorAll('[data-timer]').forEach(e => e.textContent = fmtT(T.left)); document.querySelectorAll('.tbar i').forEach(e => e.style.width = (T.total ? T.left / T.total * 100 : 0) + '%'); document.body.classList.toggle('urgent', T.run && T.left <= 10); }
+function setPause(p) { if (!T.run) p = false; G.paused = p; $('pz').classList.toggle('on', p); }
+$('pause').addEventListener('click', () => setPause(true)); $('pzGo').addEventListener('click', () => setPause(false));
+document.addEventListener('visibilitychange', () => { if (document.hidden && T.run) setPause(true); });
+/* ---- confetti ---- */
+const FX = (() => { const c = $('fx'), x = c.getContext('2d'); let P = [], W = 0, H = 0, D = 1;
+  function size() { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; } size(); addEventListener('resize', size);
+  const cols = ['#ffd23f', '#ff3d8b', '#25e8ff', '#6dff9a', '#b57bff', '#fff'];
+  return { burst(n, y) { for (let i = 0; i < n; i++) P.push({ x: W * (.2 + Math.random() * .6), y: y == null ? H * .35 : y, vx: (Math.random() - .5) * 520, vy: -200 - Math.random() * 520, r: Math.random() * 6, vr: (Math.random() - .5) * 12, s: 5 + Math.random() * 7, k: cols[i % cols.length], l: 2.2 + Math.random() }); },
+    step(dt) { x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); P = P.filter(p => (p.l -= dt) > 0 && p.y < H + 30); for (const p of P) { p.vy += 620 * dt; p.vx *= .99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = Math.min(1, p.l); x.fillStyle = p.k; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } } }; })();
+function flash(cls, txt) { const f = $('flash'); f.className = 'flash'; f.style.background = cls; f.textContent = txt; void f.offsetWidth; f.classList.add('go'); }
+/* ---- main loop ---- */
+let lastT = performance.now(), demoAcc = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const raw = Math.min(.1, (now - lastT) / 1000); lastT = now; const dt = raw * G.speed;
+  if (T.run && !G.paused) { T.left -= dt; const s = Math.max(0, Math.ceil(T.left)); if (s !== T.lastS) { T.lastS = s; if (s <= 10 && s > 0) { AU.tick(s <= 5); if (s <= 5) vib(25); } } if (T.left <= 0) { T.left = 0; T.run = false; AU.end(); vib([90, 60, 220]); paintTimer(); const f = T.onEnd; T.onEnd = null; if (f) f(); } else paintTimer(); }
+  if (window.onFrame && !G.paused) onFrame(dt);
+  if (DEMO && window.demoTick && !G.paused) { demoAcc += dt; if (demoAcc > 1.25) { demoAcc = 0; demoTick(); } }
+  FX.step(raw);
+}
+requestAnimationFrame(frame);
+/* keyboard: Enter/Space presses the screen's primary button outside play */
+addEventListener('keydown', e => { if (e.repeat) return; if (window.onKey && onKey(e)) { e.preventDefault(); return; } if ((e.key === 'Enter' || e.key === ' ') && G.state !== 'play') { const b = document.querySelector('.scr.on [data-primary]'); if (b) { e.preventDefault(); b.click(); } } if (e.key === 'Escape' && G.state === 'play') setPause(!G.paused); });
+/* team helpers (2-team modes) */
+const TEAM = ['TAKIM A', 'TAKIM B'], TK = ['A', 'B'];
+function boardHTML(score, target, cur) { const lead = score[0] === score[1] ? -1 : score[0] > score[1] ? 0 : 1; return '<div class="board">' + [0, 1].map(i => '<div class="team ' + TK[i] + (lead === i ? ' lead' : '') + '"><div class="n">' + TEAM[i] + (cur === i ? ' ▸' : '') + '</div><div class="s">' + score[i] + '</div>' + (target ? '<div class="p"><i style="width:' + Math.max(0, Math.min(100, score[i] / target * 100)) + '%"></i></div>' : '') + '</div>').join('') + '</div>'; }
+function listHTML(list) { return list.map(o => '<span class="it ' + o.r + '">' + ({ ok: '✓ ', no: '✗ ', pas: '↷ ', end: '⏱ ' }[o.r]) + esc(o.w) + '</span>').join('') || '<span class="it end">Kelime yok</span>'; }
+/* winner rule: after both teams played equally many rounds, a team at/above target with the higher score wins */
+function winnerOf(score, rounds, target) { if (rounds[0] !== rounds[1]) return -1; if (Math.max(score[0], score[1]) < target || score[0] === score[1]) return -1; return score[0] > score[1] ? 0 : 1; }
+
+/* ===== Yasak Kelime ===== */
+const WORDS = `Baklava|tatlı,şerbet,fıstık,Gaziantep,yufka
+Döner|et,ekmek,dürüm,şiş,dönmek
+Simit|susam,çay,halka,fırın,kahvaltı
+Lahmacun|kıyma,ince,limon,maydanoz,hamur
+Çay|bardak,demlik,sıcak,şeker,Rize
+Türk Kahvesi|fincan,köpük,fal,telve,cezve
+Mantı|yoğurt,Kayseri,hamur,kıyma,sarımsak
+Pizza|İtalya,peynir,dilim,hamur,sipariş
+Dondurma|soğuk,külah,yaz,tatlı,Maraş
+Menemen|yumurta,domates,biber,tava,soğan
+Ayran|yoğurt,içecek,tuz,köpük,beyaz
+Börek|yufka,peynir,fırın,ıspanak,kat
+Karpuz|yaz,kırmızı,çekirdek,yeşil,kavun
+Köfte|kıyma,ızgara,İnegöl,yuvarlak,et
+Patlıcan|mor,sebze,karnıyarık,közlemek,imambayıldı
+Pide|Karadeniz,fırın,kaşar,hamur,ramazan
+Hamburger|ekmek,köfte,fast food,patates,kola
+Sushi|Japon,balık,pirinç,çubuk,yosun
+Patlamış Mısır|sinema,tuz,tava,mısır,film
+Diş Fırçası|macun,ağız,sabah,temizlemek,banyo
+Şemsiye|yağmur,ıslanmak,açmak,sap,hava
+Buzdolabı|soğuk,mutfak,yiyecek,kapı,beyaz eşya
+Alarm|saat,sabah,uyanmak,çalmak,ertelemek
+Asansör|kat,bina,düğme,merdiven,inmek
+Çamaşır Makinesi|yıkamak,kirli,deterjan,sıkma,giysi
+Gözlük|göz,cam,görmek,numara,çerçeve
+Anahtar|kapı,kilit,açmak,ev,araba
+Yastık|uyku,yatak,baş,kılıf,yumuşak
+Ayna|yansıma,yüz,bakmak,cam,makyaj
+Cüzdan|para,kart,cep,kimlik,deri
+Market|alışveriş,sepet,kasa,ürün,reyon
+Otobüs|durak,şoför,yolcu,bilet,toplu taşıma
+Doğum Günü|pasta,mum,hediye,yaş,kutlama
+Düğün|gelin,damat,nikah,halay,davetiye
+Bayram|şeker,el öpmek,harçlık,tatil,kurban
+Kahvaltı|sabah,yumurta,peynir,zeytin,çay
+Tatil|deniz,otel,izin,yaz,bavul
+Komşu|kapı,apartman,yan,bina,şeker
+Semt Pazarı|sebze,meyve,tezgah,haftalık,file
+Saç Kurutma Makinesi|fön,sıcak,hava,ıslak,priz
+Bavul|seyahat,tekerlek,valiz,eşya,tatil
+Pasaport|yurt dışı,vize,kimlik,havalimanı,damga
+Nazar Boncuğu|mavi,göz,kem,şans,takmak
+Hamam|kese,köpük,sıcak,kurna,göbek taşı
+Karagöz|Hacivat,gölge,perde,oyun,kukla
+Nasreddin Hoca|fıkra,eşek,Akşehir,kavuk,göl
+Çay Bahçesi|masa,ağaç,semaver,açık hava,sohbet
+Halay|düğün,mendil,el ele,davul,oynamak
+Davul|zurna,tokmak,ramazan,sahur,vurmak
+Kına Gecesi|gelin,düğün,kırmızı,el,türkü
+Tavla|zar,pul,oyun,kahvehane,mars
+Okey|taş,ıstaka,dört kişi,joker,oyun
+Lokum|tatlı,şeker,gül,pudra,kutu
+Kapalıçarşı|İstanbul,alışveriş,kuyumcu,tarihi,dükkan
+Kahvehane|tavla,okey,çay,masa,emekli
+Akıllı Telefon|ekran,arama,uygulama,dokunmatik,şarj
+Şarj Aleti|pil,kablo,priz,telefon,dolmak
+İnternet|ağ,wifi,web,bağlantı,site
+Şifre|gizli,giriş,hesap,unutmak,parola
+Selfie|fotoğraf,kendi,kamera,ön,poz
+Emoji|gülen yüz,mesaj,simge,sarı,ifade
+Bilgisayar|klavye,ekran,fare,işlemci,laptop
+Kulaklık|müzik,kulak,dinlemek,kablosuz,ses
+Robot|makine,metal,yapay zeka,insan,otomatik
+Drone|uçmak,kamera,pervane,kumanda,hava
+Video Oyunu|oynamak,konsol,kol,ekran,level
+Podcast|dinlemek,bölüm,sohbet,radyo,kayıt
+Kapadokya|balon,peri bacası,Nevşehir,mağara,Göreme
+Galata Kulesi|İstanbul,Beyoğlu,yüksek,Hezarfen,manzara
+Pamukkale|beyaz,travertin,Denizli,su,kireç
+Efes Antik Kenti|antik,Selçuk,İzmir,kütüphane,Roma
+Kız Kulesi|deniz,Üsküdar,İstanbul,efsane,Boğaz
+Boğaz Köprüsü|İstanbul,Avrupa,Asya,deniz,trafik
+Plaj|kum,deniz,güneş,şezlong,havlu
+Hastane|doktor,hemşire,hasta,ameliyat,ambulans
+Kütüphane|kitap,okumak,sessiz,ödünç,raf
+Havalimanı|uçak,bavul,pasaport,uçuş,bekleme
+Lunapark|dönme dolap,eğlence,çarpışan,bilet,oyuncak
+Sinema|film,perde,patlamış mısır,bilet,salon
+Paris|Fransa,Eiffel,başkent,aşk,kule
+Piramit|Mısır,firavun,çöl,mumya,üçgen
+Futbol|top,gol,kale,maç,takım
+Basketbol|pota,top,smaç,NBA,sayı
+Voleybol|file,smaç,servis,top,Filenin Sultanları
+Penaltı|futbol,kaleci,şut,gol,beyaz nokta
+Ofsayt|futbol,hakem,bayrak,çizgi,kural
+Yağlı Güreş|Kırkpınar,Edirne,pehlivan,zeytinyağı,kispet
+Bisiklet|pedal,tekerlek,sürmek,zincir,kask
+Yüzme|havuz,su,kulaç,mayo,deniz
+Satranç|şah,vezir,tahta,piyon,mat
+Maraton|koşu,kilometre,uzun,yarış,bitiş
+Kayak|kar,dağ,Uludağ,kış,pist
+Hakem|düdük,kart,maç,karar,futbol
+Kedi|miyav,tüy,evcil,fare,pati
+Köpek|havlamak,evcil,kemik,kuyruk,sadık
+Zürafa|uzun,boyun,Afrika,benekli,yüksek
+Penguen|kutup,buz,kuş,siyah beyaz,yürümek
+Fil|hortum,büyük,gri,Afrika,fildişi
+Arı|bal,sokmak,kovan,vızıltı,çiçek
+Kaplumbağa|kabuk,yavaş,sürüngen,deniz,tavşan
+Papağan|konuşmak,kuş,renkli,tüy,taklit
+Ahtapot|kol,deniz,mürekkep,sekiz,vantuz
+Yunus|deniz,zeki,akvaryum,balık,memeli
+Tavşan|havuç,kulak,zıplamak,beyaz,kaplumbağa
+Aslan|kral,orman,yele,kükremek,Afrika
+Kanguru|Avustralya,kese,zıplamak,yavru,boks
+Kelebek|kanat,renkli,tırtıl,uçmak,çiçek
+Harry Potter|büyücü,Hogwarts,asa,gözlük,Hermione
+Titanik|gemi,buzdağı,batmak,Leonardo,Rose
+Örümcek Adam|ağ,kahraman,Peter Parker,Marvel,kırmızı
+Hababam Sınıfı|Kel Mahmut,okul,İnek Şaban,Yeşilçam,öğrenci
+Yeşilçam|Türk sineması,eski,film,Kemal Sunal,Türkan Şoray
+Çizgi Film|animasyon,çocuk,karikatür,televizyon,karakter
+Dizi|bölüm,sezon,televizyon,izlemek,final
+Süpermen|pelerin,uçmak,kahraman,Kripton,gözlük
+Oscar|ödül,heykel,Hollywood,aktör,tören
+Korku Filmi|korkmak,hayalet,gece,çığlık,gerilim
+Gökkuşağı|renk,yağmur,yedi,güneş,kemer
+Kar Tanesi|kış,beyaz,soğuk,yağmak,kristal
+Uzay|astronot,yıldız,gezegen,roket,galaksi
+Volkan|lav,patlamak,dağ,ateş,kül
+Deprem|sallanmak,fay,Richter,yer,artçı
+Mıknatıs|çekmek,demir,kutup,manyetik,buzdolabı
+Öğretmen|okul,ders,sınıf,öğrenci,tahta
+İtfaiye|yangın,hortum,merdiven,kırmızı,söndürmek`.trim().split('\n').map(l => { const [w, f] = l.split('|'); return { w, f: f.split(',') }; });
+
+const CFG = Object.assign({ mode: 'team', time: 60, pass: 3, target: 25 }, load('yasak_cfg', {}));
+const deck = Deck('yasak_deck', WORDS.length);
+let game = null, R = null;
+function saveCfg() { save('yasak_cfg', CFG); }
+seg('sMode', [['team', '👥 İki Takım'], ['quick', '⚡ Hızlı Oyun']], CFG.mode, v => { CFG.mode = v; saveCfg(); $('tgtRow').classList.toggle('hide', v !== 'team'); });
+seg('sTime', [[45, '45 sn'], [60, '60 sn'], [90, '90 sn']], CFG.time, v => { CFG.time = +v; saveCfg(); });
+seg('sPass', [[1, '1'], [3, '3'], [5, '5'], [99, 'Sınırsız']], CFG.pass, v => { CFG.pass = +v; saveCfg(); });
+seg('sTarget', [[15, '15'], [25, '25'], [40, '40']], CFG.target, v => { CFG.target = +v; saveCfg(); });
+$('tgtRow').classList.toggle('hide', CFG.mode !== 'team');
+$('deckInfo').textContent = WORDS.length + ' kelimelik deste, bitene kadar hiçbiri tekrar etmez.';
+
+function newGame() { game = { score: [0, 0], rounds: [0, 0], turn: 0, n: 0 }; toHand(); }
+function toHand() {
+  const team = CFG.mode === 'team';
+  $('hRound').textContent = team ? (Math.floor(game.n / 2) + 1) + '. TUR · HEDEF ' + CFG.target : 'TEK TUR · ' + CFG.time + ' SANİYE';
+  $('hTeam').textContent = team ? TEAM[game.turn] : 'HIZLI OYUN'; $('hTeam').className = 'hand-team ' + (team ? TK[game.turn] : 'A');
+  $('hSub').textContent = team ? 'Telefonu ' + TEAM[game.turn] + ' anlatıcısına verin. Diğerleri ekrana bakmasın!' : CFG.time + ' saniyede kaç kelime anlatabilirsin? Yasaklı kelimeyi söylersen −1!';
+  $('hBoard').innerHTML = team ? boardHTML(game.score, CFG.target, game.turn) : (bestQ() ? '<p class="sub">En iyi tur: <b>' + bestQ() + ' puan</b></p>' : '');
+  show('hand');
+}
+function bestQ() { return (load('oyun_stats', {}).yasak || {}).best || 0; }
+function startRound() {
+  R = { team: game.turn, list: [], ok: 0, no: 0, pas: 0, passLeft: CFG.pass, card: null, lock: 0 };
+  $('pTeam').textContent = CFG.mode === 'team' ? TEAM[R.team] : 'HIZLI OYUN'; $('pTeam').style.color = CFG.mode === 'team' ? (R.team ? '#ff9ad0' : '#7aeeff') : '';
+  nextCard(); paintPlay(); show('play'); AU.beep(true); vib(40); T.start(CFG.time, endRound);
+}
+function nextCard() { R.card = WORDS[deck.next()]; $('cW').textContent = R.card.w; $('cF').innerHTML = R.card.f.map(f => '<li>' + esc(f) + '</li>').join(''); }
+function paintPlay() { const p = R.ok - R.no; $('pScore').textContent = (p > 0 ? '+' : '') + p + ' puan'; $('pasLeft').textContent = CFG.pass >= 99 ? 'SINIRSIZ' : R.passLeft + ' HAK'; $('bPas').disabled = CFG.pass < 99 && R.passLeft <= 0; }
+function anim(c) { const el = $('card'); el.classList.remove('ok', 'no', 'pas'); void el.offsetWidth; el.classList.add(c); }
+function act(k) {
+  if (G.state !== 'play' || !T.run || G.paused || R.lock > 0) return;
+  if (k === 'pas' && CFG.pass < 99 && R.passLeft <= 0) { toast('Pas hakkın bitti!'); AU.tone(200, .12, 'square', .12); vib(30); return; }
+  R.list.push({ w: R.card.w, r: k });
+  if (k === 'ok') { R.ok++; AU.good(); vib(30); anim('ok'); }
+  else if (k === 'no') { R.no++; AU.bad(); vib([120, 60, 120]); anim('no'); flash('rgba(224,42,68,.55)', 'YASAK!'); }
+  else { R.pas++; if (CFG.pass < 99) R.passLeft--; AU.pass(); vib(15); anim('pas'); }
+  R.lock = .18; nextCard(); paintPlay();
+}
+window.onFrame = dt => { if (R && R.lock > 0) R.lock -= dt; };
+function endRound() {
+  if (G.state !== 'play') return; R.list.push({ w: R.card.w, r: 'end' });
+  const pts = R.ok - R.no, team = CFG.mode === 'team'; let win = -1, rec = false;
+  const s = stat('yasak', o => { o.plays = (o.plays || 0) + 1; o.correct = (o.correct || 0) + R.ok; o.forbidden = (o.forbidden || 0) + R.no; o.passes = (o.passes || 0) + R.pas; if (!team) { rec = pts > (o.best || 0) && (o.best || 0) > 0; o.best = Math.max(o.best || 0, pts); } o.bestRound = Math.max(o.bestRound || 0, R.ok); });
+  if (team) { game.score[R.team] += pts; game.rounds[R.team]++; game.n++; win = winnerOf(game.score, game.rounds, CFG.target); game.turn = 1 - R.team; game.win = win;
+    if (win >= 0) stat('yasak', o => { o.games = (o.games || 0) + 1; o.wins = (o.wins || 0) + 1; }); }
+  $('rTeam').textContent = team ? TEAM[R.team] : 'HIZLI OYUN'; $('rPts').textContent = (pts > 0 ? '+' : '') + pts; $('rPts').style.color = pts > 0 ? '#6dff9a' : pts < 0 ? '#ff7a8a' : '';
+  $('rRec').classList.toggle('hide', !rec); if (rec) { AU.fanfare(); FX.burst(90); }
+  $('rSum').textContent = R.ok + ' doğru · ' + R.no + ' yasak · ' + R.pas + ' pas' + (team ? '' : ' · En iyi: ' + s.best);
+  $('rList').innerHTML = listHTML(R.list);
+  $('rBoard').innerHTML = team ? boardHTML(game.score, CFG.target, -1) : '';
+  $('bNext').textContent = team ? (win >= 0 ? '🏆 Kazananı Gör' : 'Sıradaki Tur ▶') : '↻ Tekrar Oyna';
+  show('recap');
+}
+function next() { if (CFG.mode !== 'team') { toHand(); return; } if (game.win >= 0) showWin(); else toHand(); }
+function showWin() { const w = game.win; $('wTeam').textContent = TEAM[w]; $('wTeam').className = 'hand-team ' + TK[w]; $('wBoard').innerHTML = boardHTML(game.score, CFG.target, -1); $('wSum').textContent = (Math.floor(game.n / 2)) + ' turda ' + game.score[w] + ' – ' + game.score[1 - w]; show('win'); AU.fanfare(); vib([60, 40, 60, 40, 200]); FX.burst(160); setTimeout(() => FX.burst(100), 600); }
+function toMenu() { T.stop(); setPause(false); show('menu'); }
+$('bStart').onclick = newGame; $('bReady').onclick = startRound; $('bHMenu').onclick = toMenu;
+$('bOk').onclick = () => act('ok'); $('bNo').onclick = () => act('no'); $('bPas').onclick = () => act('pas');
+$('bNext').onclick = next; $('bRMenu').onclick = toMenu; $('bRematch').onclick = newGame; $('bWMenu').onclick = toMenu;
+window.onKey = e => { if (G.state !== 'play') return false; const k = e.key; if (k === 'ArrowRight' || k === 'Enter') { act('ok'); return true; } if (k === 'ArrowLeft' || k === 'Backspace') { act('no'); return true; } if (k === 'ArrowDown' || k === ' ' || k === 'ArrowUp') { act('pas'); return true; } return false; };
+/* demo: auto-plays a two-team game (screens advance by themselves) */
+window.demoTick = () => { if (G.state === 'menu') newGame(); else if (G.state === 'hand') startRound(); else if (G.state === 'play') { const r = Math.random(); act(r < .7 ? 'ok' : r < .82 ? 'no' : 'pas'); } else if (G.state === 'recap') next(); else if (G.state === 'win') newGame(); };
+window.__game = { G, T, WORDS, CFG, setSpeed: s => { G.speed = s; }, act, newGame, startRound, get R() { return R; }, get game() { return game; } };
+
+</script>
+</body>
+</html>
