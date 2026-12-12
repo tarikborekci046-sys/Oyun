@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QX96QP4QHV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QX96QP4QHV');
+</script>
+<meta name="theme-color" content="#1a0a2e">
+<meta name="description" content="Vale ve Üstü video poker: bahsini seç, kartları TUT, çek ve el tablosunu patlat. Sanal fiş, gerçek para yok!">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Beşli Poker · OYUN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff;background:var(--bg);user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#back{position:fixed;z-index:20;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px);text-decoration:none;color:#fff;font:800 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;padding:10px 13px;border-radius:999px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#mute{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:18px}
+#mute.off{opacity:.5}
+#pause{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 58px);top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.32);font-size:15px;font-weight:900;display:none}
+body[data-s=play] #pause{display:block}
+body[data-s=play] #back{opacity:.55}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 62px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr.on{display:flex;animation:scrIn .28s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.in{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:auto 0}
+.title{text-align:center;font:900 italic clamp(44px,14vw,76px)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;text-shadow:0 5px 0 rgba(0,0,0,.28),0 0 34px var(--glow)}
+.title b{display:block;color:var(--acc)}
+.sub{text-align:center;font-weight:700;opacity:.86;font-size:15px;line-height:1.4}
+.lbl{font:900 11px system-ui;letter-spacing:.18em;opacity:.7;margin:2px 4px -8px}
+.seg{display:flex;gap:6px;background:rgba(0,0,0,.24);padding:5px;border-radius:16px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;font-weight:900;font-size:15px;letter-spacing:.02em;opacity:.8;min-height:44px}
+.seg button.on{background:#fff;color:var(--ink);opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:14px 18px;border-radius:20px;font:900 20px/1.1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.04em;color:#2a1000;background:linear-gradient(#ffe266,#ff9a1f);box-shadow:0 6px 0 #a85200,0 10px 24px rgba(0,0,0,.25);transition:transform .08s}
+.btn:active,.btn.press{transform:translateY(4px);box-shadow:0 2px 0 #a85200}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:16px;min-height:50px}
+.btn.big{min-height:72px;font-size:24px}
+.btn.g{background:linear-gradient(#5dff9a,#16c060);color:#003a17;box-shadow:0 6px 0 #087a38}
+.btn.r{background:linear-gradient(#ff7a8a,#e02a44);color:#fff;box-shadow:0 6px 0 #8a0a1e}
+.btn.a{background:linear-gradient(#ffe266,#ffb020);color:#3a2200;box-shadow:0 6px 0 #a86a00}
+.btn.g:active{box-shadow:0 2px 0 #087a38}.btn.r:active{box-shadow:0 2px 0 #8a0a1e}.btn.a:active{box-shadow:0 2px 0 #a86a00}
+.btn small{display:block;font-size:12px;opacity:.75;letter-spacing:.08em}
+.btn[disabled]{filter:grayscale(.8);opacity:.5}
+.howto{background:rgba(0,0,0,.2);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;font-weight:600;opacity:.92}
+.howto b{color:var(--acc)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:560px}
+.chip{background:rgba(0,0,0,.25);border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.timer{position:relative;font:900 34px/1 "Trebuchet MS",system-ui,sans-serif;min-width:84px;text-align:center;padding:8px 12px;border-radius:18px;background:rgba(0,0,0,.28);font-feature-settings:"tnum"}
+body.urgent .timer{background:#e02a44;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.tbar{width:100%;max-width:560px;height:8px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden;margin:8px 0 4px}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--acc),#fff);border-radius:9px}
+body.urgent .tbar i{background:linear-gradient(90deg,#ff3a55,#ffb020)}
+.list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:34vh;overflow:auto;padding:2px}
+.it{padding:6px 10px;border-radius:10px;font-weight:800;font-size:14px;background:rgba(255,255,255,.12)}
+.it.ok{background:rgba(40,220,120,.25);box-shadow:inset 0 0 0 2px rgba(80,255,150,.6)}
+.it.no{background:rgba(255,60,90,.25);box-shadow:inset 0 0 0 2px rgba(255,90,110,.7);text-decoration:line-through}
+.it.pas{background:rgba(255,190,40,.18);box-shadow:inset 0 0 0 2px rgba(255,200,60,.5);opacity:.85}
+.it.end{opacity:.55}
+.board{display:flex;gap:10px}
+.team{flex:1;border-radius:18px;padding:12px;background:rgba(0,0,0,.24);text-align:center;position:relative;overflow:hidden}
+.team .n{font:900 13px system-ui;letter-spacing:.16em;opacity:.85}
+.team .s{font:900 40px/1.1 "Trebuchet MS",system-ui,sans-serif}
+.team .p{height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}.team .p i{display:block;height:100%;background:currentColor}
+.team.A{color:#5ae8ff}.team.B{color:#ff7ac0}.team.lead{box-shadow:inset 0 0 0 3px currentColor}
+.team .n,.team .s{color:#fff}
+.big-num{text-align:center;font:900 clamp(64px,22vw,120px)/1 "Trebuchet MS",system-ui,sans-serif;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.rec{align-self:center;background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;font:900 14px system-ui;letter-spacing:.14em;padding:6px 14px;border-radius:999px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,30px);opacity:0;background:rgba(10,5,30,.92);padding:11px 18px;border-radius:999px;font-weight:800;font-size:14px;z-index:40;transition:.25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#pz{position:fixed;inset:0;z-index:25;background:rgba(8,4,24,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#pz.on{display:flex}
+#pz h2{font:900 italic 40px "Trebuchet MS",system-ui}
+.hand-team{text-align:center;font:900 italic clamp(56px,18vw,96px)/.95 "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.hand-team.A{color:#5ae8ff}.hand-team.B{color:#ff7ac0}
+.kick{align-self:center;font:900 12px system-ui;letter-spacing:.2em;background:rgba(0,0,0,.28);padding:7px 14px;border-radius:999px}
+.flash{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center;font:900 italic clamp(48px,16vw,110px) "Trebuchet MS",system-ui;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:.95}70%{opacity:.8}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== OYUN kart masası (shared DOM card table) ===== */
+body{--felt1:#1f7a4e;--felt2:#0a3322;background:radial-gradient(120% 80% at 50% 40%,var(--felt1),var(--felt2))}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px);z-index:0}
+#game{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);z-index:1}
+body[data-s=play] #game,body[data-s=result] #game{display:flex}
+#fly{position:fixed;inset:0;pointer-events:none;z-index:12}
+.cd{--w:60px;position:relative;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.11);background:linear-gradient(160deg,#fff 0%,#fbf8ef 60%,#efe9da 100%);box-shadow:0 1px 0 rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.28);color:#1d1a2e;flex:none;transition:transform .16s ease,box-shadow .16s,filter .2s,opacity .2s;cursor:pointer;overflow:hidden}
+.cd.red{color:#d3203f}
+.cd .cr{position:absolute;left:7%;top:4%;display:flex;flex-direction:column;align-items:center;width:28%;font:900 calc(var(--w)*.3)/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.06em}
+.cd .cr.t{font-size:calc(var(--w)*.26)}
+.cd .cr svg{width:calc(var(--w)*.2);height:calc(var(--w)*.2);margin-top:calc(var(--w)*.03)}
+.cd .cr.b{left:auto;top:auto;right:7%;bottom:4%;transform:rotate(180deg)}
+.cd .cc{position:absolute;left:22%;right:22%;top:24%;bottom:24%;display:flex;align-items:center;justify-content:center}
+.cd .cc svg{width:78%;height:78%;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
+.cd .cc.ace svg{width:100%;height:100%}
+.cd .cc.f{border:calc(var(--w)*.025) solid currentColor;border-radius:calc(var(--w)*.06);flex-direction:column;background:linear-gradient(currentColor,currentColor) 0 0/100% 18% no-repeat;background-color:rgba(0,0,0,.03)}
+.cd .cc.f b{font:900 calc(var(--w)*.46)/1 Georgia,"Times New Roman",serif;margin-top:12%}
+.cd .cc.f svg{width:46%;height:46%;margin-top:4%}
+.cd .cc.f i{position:absolute;top:1%;font-style:normal;font-size:calc(var(--w)*.1);color:#fff;letter-spacing:.1em}
+.cd.mini .cr.b{display:none}.cd.mini .cr{width:46%;font-size:calc(var(--w)*.38)}.cd.mini .cr svg{width:calc(var(--w)*.28);height:calc(var(--w)*.28)}.cd.mini .cc{left:34%;right:8%;top:42%;bottom:8%}.cd.mini .cc.f b{font-size:calc(var(--w)*.4);margin-top:0}.cd.mini .cc.f svg,.cd.mini .cc.f i{display:none}.cd.mini .cc.f{background:none}
+.cd.back{background:#b0204e;border:calc(var(--w)*.05) solid #fff;color:#fff}
+.cd.back::before{content:'';position:absolute;inset:6%;border-radius:calc(var(--w)*.07);background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 3px,transparent 3px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 3px,transparent 3px 8px),linear-gradient(#d4336b,#8a1240)}
+.cd.back::after{content:'O';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 calc(var(--w)*.42)/1 "Arial Black",Impact,sans-serif;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cd.back>*{display:none}
+.cd.joker{background:linear-gradient(160deg,#fff,#fff3c4);color:#7a2ab0}
+.cd.joker .jk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 calc(var(--w)*.2)/1.05 "Trebuchet MS",sans-serif;text-align:center;letter-spacing:.04em}
+.cd.joker .jk span{font-size:calc(var(--w)*.5)}
+.cd.hl{box-shadow:0 0 0 calc(var(--w)*.05) #ffd23f,0 0 calc(var(--w)*.3) rgba(255,210,63,.75)}
+.cd.lift{transform:translateY(calc(var(--w)*-.14))}
+.cd.sel{box-shadow:0 0 0 calc(var(--w)*.06) #25e8ff,0 0 calc(var(--w)*.35) rgba(37,232,255,.85);transform:translateY(calc(var(--w)*-.12)) scale(1.04)}
+.cd.dim{filter:brightness(.62) saturate(.55)}
+.cd.ghost{opacity:0}
+.cd.shake{animation:cshake .35s}
+@keyframes cshake{20%,60%{transform:translateX(-6px) rotate(-3deg)}40%,80%{transform:translateX(6px) rotate(3deg)}}
+.slot{width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.11);border:2px dashed rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35);font:900 calc(var(--w)*.34)/1 system-ui;flex:none}
+.hud{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;max-width:560px}
+.pill{background:rgba(0,0,0,.3);border-radius:999px;padding:6px 11px;font:900 12px/1.2 system-ui;letter-spacing:.06em;white-space:nowrap}
+.pill b{color:var(--acc);font-size:14px}
+.banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:14;pointer-events:none;font:900 italic clamp(44px,15vw,96px)/1 "Trebuchet MS",system-ui;color:#ffd23f;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(255,180,40,.7);white-space:nowrap;animation:ban 1.2s ease-out forwards;text-align:center}
+.banner small{display:block;font-size:.32em;font-style:normal;letter-spacing:.14em;color:#fff;margin-top:6px}
+.banner.red{color:#ff5a6e;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(255,60,90,.7)}.banner.cyan{color:#5ae8ff;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(37,232,255,.7)}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{transform:translate(-50%,-50%) scale(1.12);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-62%) scale(1);opacity:0}}
+#res{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(6,4,20,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
+body[data-s=result] #res{display:flex}
+#res .box{width:100%;max-width:420px;background:linear-gradient(#2a1660,#160a38);border-radius:26px;padding:22px 18px 18px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px;text-align:center;animation:pop .45s cubic-bezier(.2,1.5,.4,1);max-height:92vh;overflow:auto}
+#res h2{font:900 italic clamp(34px,10vw,48px)/1 "Trebuchet MS",system-ui;color:#ffd23f;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+#res h2.lose{color:#ff8a9a}
+#res .sc{font:900 clamp(54px,16vw,80px)/1 "Trebuchet MS",system-ui}
+#res .un{font:900 12px system-ui;letter-spacing:.2em;opacity:.7;margin-top:-8px}
+#res .ln{font-size:14px;font-weight:700;opacity:.9;line-height:1.5}
+#res table{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}#res td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.08)}#res td:last-child{text-align:right;color:#ffd23f}
+.who{display:flex;flex-direction:column;align-items:center;gap:3px;font:900 11px system-ui;letter-spacing:.08em}
+.who .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.who.turn .av{box-shadow:0 0 0 3px #ffd23f,0 0 16px rgba(255,210,63,.7);animation:pulse .6s ease-in-out infinite alternate}
+.bub{position:absolute;z-index:13;background:#fff;color:#2a1050;font:900 13px system-ui;padding:6px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;animation:pop .3s;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tbtn{min-height:46px;padding:10px 16px;border-radius:14px;font:900 15px "Trebuchet MS",system-ui;letter-spacing:.04em;background:rgba(0,0,0,.32);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.tbtn:active{transform:translateY(2px)}
+.tbtn.hot{background:linear-gradient(#ffe266,#ff9a1f);color:#3a1200;box-shadow:0 4px 0 #a85200}
+.tbtn[disabled]{opacity:.4}
+
+/* ===== kart3 shared helpers ===== */
+.k3bar{display:flex;gap:6px;justify-content:center;width:100%;max-width:560px;padding-top:6px}
+.k3bar .tbtn{flex:1;padding:8px 4px;font-size:13px;min-height:50px}
+.k3bar .tbtn.pulse,.tbtn.pulse{animation:k3glow .5s ease-in-out infinite alternate}
+@keyframes k3glow{from{filter:brightness(1);box-shadow:0 0 0 2px rgba(255,210,63,.4)}to{filter:brightness(1.25);box-shadow:0 0 0 3px #ffd23f,0 0 18px rgba(255,210,63,.8)}}
+.brd{position:relative;flex:1;width:100%;max-width:560px;margin-top:6px;touch-action:manipulation;min-height:0}
+.brd .cd{position:absolute;transition:left .26s ease,top .26s ease,transform .16s ease,box-shadow .16s,filter .2s}
+.ksl{position:absolute;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);background:rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35);font:900 12px system-ui;text-align:center;line-height:1.1}
+.ksl svg{width:55%;height:55%;opacity:.45}
+.seat{display:flex;flex-direction:column;align-items:center;gap:3px;font:900 11px system-ui;letter-spacing:.06em;text-align:center;position:relative}
+.seat .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.seat.turn .av{box-shadow:0 0 0 3px #ffd23f,0 0 16px rgba(255,210,63,.7)}
+.seat.out{opacity:.45}
+.seat .bd{background:rgba(0,0,0,.35);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.seat .bd b{color:#ffd23f}
+.fan{display:flex;justify-content:center;height:30px}
+.fan .cd{--w:21px;margin-left:-14px;cursor:default;box-shadow:0 1px 3px rgba(0,0,0,.4)}.fan .cd:first-child{margin-left:0}
+.hand{display:flex;justify-content:center;align-items:flex-end;width:100%;max-width:560px;min-height:100px;padding:14px 4px 4px}
+.hand .cd{margin-left:var(--ov,4px)}.hand .cd:first-child{margin-left:0}
+.panel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:11;background:rgba(10,14,40,.95);border-radius:22px;padding:14px;width:min(94vw,420px);box-shadow:0 0 0 2px rgba(255,255,255,.15),0 16px 40px rgba(0,0,0,.5);display:none;flex-direction:column;gap:10px;text-align:center;animation:pop .3s;max-height:80vh;overflow:auto}
+.panel.on{display:flex}
+.panel h3{font:900 18px "Trebuchet MS",system-ui}
+.panel p{font-size:13px;opacity:.85;font-weight:700;line-height:1.4}
+.panel .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.panel table{width:100%;border-collapse:collapse;font-size:13px;font-weight:800}.panel td,.panel th{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.1)}.panel th{font-size:11px;letter-spacing:.06em;opacity:.7}
+.msg{min-height:22px;font:900 13px system-ui;letter-spacing:.04em;text-align:center;opacity:.95;padding:2px 6px}
+
+:root{--acc:#d6a8ff;--glow:rgba(214,168,255,.5);--ink:#1a0a2e}
+body{--felt1:#4a2280;--felt2:#120626}
+#pay{width:100%;max-width:520px;border-collapse:collapse;margin-top:8px;font:800 12.5px system-ui;background:rgba(0,0,0,.28);border-radius:14px;overflow:hidden}
+#pay td{padding:3.5px 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+#pay td:last-child{text-align:right;color:#ffd23f;font-variant-numeric:tabular-nums}
+#pay tr.on td{background:linear-gradient(90deg,#ffd23f,#ff9a1f);color:#2a1000}
+#pay tr.on td:last-child{color:#2a1000}
+#pay tr.can td:first-child{color:#7dffb0}
+#cards{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;width:100%;max-width:520px;min-height:150px}
+#cards .slotc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
+#cards .cd{--w:min(17.6vw,92px)}
+#cards .cd.held{transform:translateY(-12px);box-shadow:0 0 0 3px #ffd23f,0 8px 18px rgba(0,0,0,.4)}
+#cards .tag{font:900 12px system-ui;letter-spacing:.12em;padding:4px 8px;border-radius:999px;background:rgba(0,0,0,.35);opacity:.35;min-width:56px;text-align:center}
+#cards .tag.on{background:#ffd23f;color:#2a1000;opacity:1}
+#cards .cd.win{animation:wpulse .6s ease-in-out infinite alternate}
+@keyframes wpulse{to{box-shadow:0 0 0 3px #7dffb0,0 0 22px rgba(125,255,176,.9)}}
+.msg{font-size:15px;min-height:26px}
+.msg b{color:#ffd23f}
+#game .seg{width:100%;max-width:520px;margin-top:6px}
+#game .seg button{min-height:46px}
+
+</style>
+</head>
+<body data-s="menu">
+<a id="back" href="./" aria-label="Ana sayfaya dön">← OYUN</a>
+<button id="mute" aria-label="Sesi aç/kapat">♪</button>
+<section class="scr on" id="menu"><div class="in">
+  <div class="title">BEŞLİ<b>POKER</b></div>
+  <p class="sub">Vale ve Üstü video poker. 1000 sanal fişle başla, kartları TUT, çek, kasayı büyüt!</p>
+  <button class="btn big" id="bStart">▶ OYNA</button>
+  <p class="sub" id="mBest"></p>
+  <div class="howto">Bahsini seç ve <b>DAĞIT</b>. 5 kart gelir: tutmak istediklerine <b>dokun (TUT)</b>, sonra <b>ÇEK</b> de; tutmadıkların değişir. En az <b>bir çift Vale</b> (Vale, Kız, Papaz ya da As çifti) bahsini geri verir; daha iyi eller tablodaki kat kadar öder. <b>100 fişlik</b> bahiste Royal Floş <b>800 kat</b>! Fişin bitince oyun biter; istersen <b>KASAYI KAPAT</b>. Sanal fiş, gerçek para yok.</div>
+</div></section>
+<div id="game">
+  <div class="hud"><span class="pill">FİŞ <b id="hCh">1000</b></span><span class="pill">BAHİS <b id="hBet">10</b></span><span class="pill">EL <b id="hN">0</b></span></div>
+  <table id="pay"></table>
+  <div class="msg" id="msg">Bahsini seç, DAĞIT’a bas</div>
+  <div id="cards"></div>
+  <div class="seg" id="sBet"></div>
+  <div class="k3bar"><button class="tbtn" id="bCash">🏦 Kasayı Kapat</button><button class="tbtn" id="bHint">💡 Öner</button><button class="tbtn hot" id="bGo">DAĞIT</button></div>
+</div>
+
+<div id="res"><div class="box"><h2 id="rT"></h2><div class="sc" id="rS"></div><div class="un" id="rU"></div><span class="rec hide" id="rRec">★ YENİ REKOR</span><div class="ln" id="rL"></div><button class="btn big" id="rAgain">↻ TEKRAR</button><button class="btn ghost" id="rMenu">Menü</button></div></div>
+<div id="fly"></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== OYUN kart masası: shared helpers for all DOM card games ===== */
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search), DEMO = params.has('demo');
+const G = { state: 'menu', speed: 1, run: 0, busy: false };
+function setState(s) { G.state = s; document.body.dataset.s = s; document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', s === 'menu' && e.id === 'menu')); }
+const sleep = ms => new Promise(res => { const t = G.run; setTimeout(() => { if (t === G.run) res(); }, ms / G.speed); });
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function stat(key, fn) { const s = load('oyun_stats', {}) || {}; s.v = 1; s[key] = s[key] || {}; if (fn) fn(s[key]); save('oyun_stats', s); return s[key]; }
+function getStat(key) { return (load('oyun_stats', {}) || {})[key] || {}; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const up = s => s.toLocaleUpperCase('tr-TR');
+/* ---- audio: card flips are filtered noise bursts, the rest are synth tones ---- */
+const AU = {
+  c: null, on: load('oyun_sound', 1) !== 0, nb: null,
+  init() { if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } try { this.c = new (window.AudioContext || window.webkitAudioContext)(); const n = this.c.sampleRate * .25, b = this.c.createBuffer(1, n, this.c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.nb = b; } catch (e) {} },
+  tone(f, d, type, v, f2, delay) { if (!this.on || !this.c) return; const c = this.c, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .03); },
+  noise(d, freq, v, delay) { if (!this.on || !this.c || !this.nb) return; const c = this.c, t = c.currentTime + (delay || 0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + d + .02); },
+  flip() { this.noise(.07, 2600, .35); this.tone(1200, .03, 'triangle', .04); },
+  deal(n) { for (let i = 0; i < (n || 1); i++) this.noise(.06, 3200, .28, i * .07); },
+  place() { this.noise(.09, 900, .45); this.tone(180, .06, 'sine', .12); },
+  good() { this.tone(660, .09, 'triangle', .2); this.tone(990, .14, 'triangle', .2, 0, .06); },
+  combo(n) { const f = 520 * Math.pow(1.06, Math.min(n, 18)); this.tone(f, .1, 'triangle', .2); this.tone(f * 1.5, .14, 'triangle', .16, 0, .05); },
+  error() { this.tone(160, .22, 'square', .14, 110); vib(40); },
+  win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.tone(f, i > 3 ? .4 : .18, 'triangle', .22, 0, i * .11)); },
+  lose() { [392, 330, 262].forEach((f, i) => this.tone(f, .3, 'sawtooth', .12, f * .9, i * .18)); },
+  big() { this.tone(220, .5, 'sawtooth', .18, 440); [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, .22, 'triangle', .2, 0, .08 + i * .07)); this.noise(.4, 1800, .3, .05); },
+  shuffle() { for (let i = 0; i < 8; i++) this.noise(.04, 2400 + Math.random() * 1200, .2, i * .035); },
+  click() { this.tone(700, .04, 'triangle', .08); },
+  tick() { this.tone(1300, .05, 'square', .1); }
+};
+function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+addEventListener('pointerdown', () => AU.init(), { capture: true }); addEventListener('keydown', () => AU.init(), { capture: true });
+function setMute() { const m = $('mute'); m.textContent = AU.on ? '♪' : '✕'; m.classList.toggle('off', !AU.on); }
+$('mute').addEventListener('click', e => { e.stopPropagation(); AU.on = !AU.on; save('oyun_sound', AU.on ? 1 : 0); setMute(); AU.click(); }); setMute();
+let tt = 0; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1700); }
+function banner(txt, cls, sub) { const b = document.createElement('div'); b.className = 'banner ' + (cls || ''); b.innerHTML = txt + (sub ? '<small>' + sub + '</small>' : ''); document.body.appendChild(b); setTimeout(() => b.remove(), 1250 / Math.max(1, G.speed * .5)); }
+function bubble(el, txt, ms) { const r = el.getBoundingClientRect(), b = document.createElement('div'); b.className = 'bub'; b.textContent = txt; document.body.appendChild(b); const w = b.offsetWidth; b.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; b.style.top = Math.max(50, r.top - 30) + 'px'; setTimeout(() => b.remove(), (ms || 1100) / G.speed); }
+function seg(id, opts, val, onCh) { const el = $(id); el.innerHTML = ''; opts.forEach(([v, l]) => { const b = document.createElement('button'); b.textContent = l; b.dataset.v = v; if (String(v) === String(val)) b.classList.add('on'); b.addEventListener('click', () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); AU.click(); onCh(v); }); el.appendChild(b); }); }
+/* ---- confetti ---- */
+const FX = (() => { const c = $('fx'), x = c.getContext('2d'); let P = [], W = 0, H = 0, D = 1;
+  function size() { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * D; c.height = H * D; } size(); addEventListener('resize', size);
+  const cols = ['#ffd23f', '#ff3d8b', '#25e8ff', '#6dff9a', '#b57bff', '#fff'];
+  function step(dt) { x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H); P = P.filter(p => (p.l -= dt) > 0 && p.y < H + 30); for (const p of P) { p.vy += 620 * dt; p.vx *= .99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = Math.min(1, p.l); x.fillStyle = p.k; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } }
+  return { burst(n, xx, yy) { for (let i = 0; i < n; i++) P.push({ x: xx == null ? W * (.2 + Math.random() * .6) : xx, y: yy == null ? H * .35 : yy, vx: (Math.random() - .5) * 560, vy: -200 - Math.random() * 520, r: Math.random() * 6, vr: (Math.random() - .5) * 12, s: 5 + Math.random() * 7, k: cols[i % cols.length], l: 2 + Math.random() }); }, step }; })();
+/* ---- cards ---- */
+const SUITS = ['S', 'H', 'D', 'C'], SUIT_TR = { S: 'Maça', H: 'Kupa', D: 'Karo', C: 'Sinek' }, SUIT_CH = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const isRed = s => s === 'H' || s === 'D';
+const RL = r => r === 1 || r === 14 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r);
+const cname = c => c.j ? 'Joker' : SUIT_CH[c.s] + RL(c.r);
+let CID = 0;
+function newDeck(o) { o = o || {}; const d = [], min = o.min || 2; for (const s of SUITS) { if (o.min) { for (let r = min; r <= 13; r++) d.push({ r, s, id: ++CID }); d.push({ r: 1, s, id: ++CID }); } else for (let r = 1; r <= 13; r++) d.push({ r, s, id: ++CID }); } for (let i = 0; i < (o.jokers || 0); i++) d.push({ j: true, r: 0, s: 'J', id: ++CID }); return shuffle(d); }
+(() => { const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('style', 'position:absolute;width:0;height:0'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = '<symbol id="su-H" viewBox="0 0 100 100"><path fill="currentColor" d="M50 90C22 68 5 50 5 30 5 15 17 5 30 5c9 0 16 5 20 13 4-8 11-13 20-13 13 0 25 10 25 25 0 20-17 38-45 60z"/></symbol>' +
+    '<symbol id="su-D" viewBox="0 0 100 100"><path fill="currentColor" d="M50 3 86 50 50 97 14 50z"/></symbol>' +
+    '<symbol id="su-S" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4C36 24 8 38 8 60c0 13 10 22 22 22 8 0 14-4 17-9-1 9-5 16-12 22h30c-7-6-11-13-12-22 3 5 9 9 17 9 12 0 22-9 22-22 0-22-28-36-42-56z"/></symbol>' +
+    '<symbol id="su-C" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="27" r="20"/><circle cx="27" cy="58" r="20"/><circle cx="73" cy="58" r="20"/><circle cx="50" cy="52" r="12"/><path d="M46 56c0 18-4 29-12 39h32c-8-10-12-21-12-39z"/></g></symbol>';
+  document.body.prepend(s); })();
+const SV = s => '<svg viewBox="0 0 100 100"><use href="#su-' + s + '"/></svg>';
+function cardHTML(c) {
+  if (c.j) return '<div class="jk"><span>★</span>JOKER</div>';
+  const l = RL(c.r), t = l === '10' ? ' t' : '', cor = '<div class="cr' + t + '"><b>' + l + '</b>' + SV(c.s) + '</div>';
+  let mid; if (c.r >= 11 && c.r <= 13) mid = '<div class="cc f"><i>' + { 11: 'VALE', 12: 'KIZ', 13: 'PAPAZ' }[c.r] + '</i><b>' + l + '</b>' + SV(c.s) + '</div>'; else mid = '<div class="cc' + (c.r === 1 || c.r === 14 ? ' ace' : '') + '">' + SV(c.s) + '</div>';
+  return cor + mid + cor.replace('class="cr', 'class="cr b');
+}
+/* make a card element; o.face (default true), o.mini, o.w (px) */
+function cardEl(c, o) { o = o || {}; const e = document.createElement('div'); e.className = 'cd' + (c.j ? ' joker' : isRed(c.s) ? ' red' : '') + (o.mini ? ' mini' : '') + (o.face === false ? ' back' : ''); e.innerHTML = cardHTML(c); e.dataset.id = c.id; if (o.w) e.style.setProperty('--w', o.w + 'px'); return e; }
+function setFace(e, face) { e.classList.toggle('back', !face); }
+/* fly a ghost card from one element/rect to another; resolves when landed */
+function fly(from, to, c, o) { o = o || {}; let a = from.getBoundingClientRect ? from.getBoundingClientRect() : from, b = to.getBoundingClientRect ? to.getBoundingClientRect() : to;
+  const fit = (r, w) => { const h = w * 1.42; return { left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - h / 2, width: w, height: h }; };
+  const cw = o.w || 60; if (a.width > cw * 1.7) a = fit(a, cw); if (o.w || b.width > a.width * 1.7) b = fit(b, o.w || a.width);
+  const g = c && c.nodeType ? c : cardEl(c, { face: o.face !== false, mini: o.mini }); g.classList.remove('ghost', 'hl', 'sel', 'dim', 'lift'); g.style.position = 'absolute'; g.style.left = b.left + 'px'; g.style.top = b.top + 'px'; g.style.setProperty('--w', b.width + 'px'); g.style.margin = '0'; $('fly').appendChild(g);
+  const sx = a.width / b.width, dx = a.left - b.left, dy = a.top - b.top, rot = o.rot == null ? (Math.random() - .5) * 14 : o.rot, dur = (o.ms || 320) / G.speed;
+  if (o.flipTo != null) setTimeout(() => setFace(g, o.flipTo), dur * .45);
+  return new Promise(res => { const an = g.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx}) rotate(0deg)` }, { transform: `translate(0,0) scale(1) rotate(${rot * .3}deg)`, offset: .8 }, { transform: 'translate(0,0) scale(1) rotate(0deg)' }], { duration: dur, easing: 'cubic-bezier(.25,.8,.3,1)' }); an.onfinish = () => { g.remove(); res(); }; setTimeout(() => { if (g.isConnected) { g.remove(); res(); } }, dur + 400); }); }
+/* result overlay */
+function showResult(o) { $('rT').textContent = o.title; $('rT').className = o.lose ? 'lose' : ''; $('rS').textContent = o.score; $('rU').textContent = o.unit || ''; $('rRec').classList.toggle('hide', !o.rec); $('rL').innerHTML = o.html || ''; $('rAgain').textContent = o.again || '↻ TEKRAR'; setState('result'); if (o.lose) AU.lose(); else { AU.win(); FX.burst(o.rec ? 160 : 80); } if (o.rec) setTimeout(() => FX.burst(100), 500); vib(o.lose ? [80, 60, 80] : [40, 30, 40, 30, 120]); }
+function toMenu() { G.run++; G.busy = false; $('fly').innerHTML = ''; document.querySelectorAll('.banner,.bub').forEach(e => e.remove()); if (window.onMenu) onMenu(); setState('menu'); }
+$('rMenu').addEventListener('click', toMenu); $('rAgain').addEventListener('click', () => { if (window.onAgain) onAgain(); else startGame(); });
+$('bStart').addEventListener('click', () => startGame());
+function startCommon() { G.run++; G.busy = false; $('fly').innerHTML = ''; document.querySelectorAll('.banner,.bub').forEach(e => e.remove()); setState('play'); AU.shuffle(); }
+/* main loop: confetti + optional per-frame hook + demo autoplayer */
+let lastT = performance.now(), demoAcc = 0;
+function frame(now) { requestAnimationFrame(frame); const raw = Math.min(.1, (now - lastT) / 1000); lastT = now; const dt = raw * G.speed; if (window.onFrame) onFrame(dt);
+  if (DEMO) { demoAcc += dt; if (demoAcc > (window.DEMO_STEP || .7)) { demoAcc = 0; if (G.state === 'menu') startGame(); else if (G.state === 'result') { if (window.onAgain) onAgain(); else startGame(); } else if (window.demoTick && !G.busy) demoTick(); } }
+  FX.step(raw); }
+requestAnimationFrame(frame);
+addEventListener('keydown', e => { if (e.repeat) return; if (window.onKey && onKey(e)) { e.preventDefault(); return; } if (e.key === 'Enter' || e.key === ' ') { const b = G.state === 'menu' ? $('bStart') : G.state === 'result' ? $('rAgain') : null; if (b) { e.preventDefault(); b.click(); } } });
+function bestOf(key, score, lowerBetter) { let rec = false; const s = stat(key, o => { const b = o.best; rec = b != null && b !== 0 && (lowerBetter ? score < b : score > b); if (b == null || b === 0 || (lowerBetter ? score < b : score > b)) o.best = score; }); return { rec, best: s.best }; }
+
+/* ===== kart3 prelude: vibrate only after a real user interaction (overrides table.js vib) ===== */
+function vib(p) { try { const ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }
+/* ===== Beşli Poker (Jacks or Better video poker, sanal fiş) ===== */
+const PAY = [['ROYAL', 'Royal Floş', 250], ['SF', 'Sıralı Floş', 50], ['K4', 'Kare', 25], ['FH', 'Ful', 9], ['FL', 'Renk (Floş)', 6], ['ST', 'Kent', 4], ['K3', 'Üçlü', 3], ['TP', 'İki Çift', 2], ['JB', 'Vale ve Üstü', 1]];
+const BETS = [10, 25, 50, 100], START = 1000;
+const CFG = Object.assign({ bet: 10 }, load('besli_cfg', {}));
+function menuBest() { const s = getStat('besli'); $('mBest').textContent = s.plays ? 'Rekor kasa ' + (s.best || 0).toLocaleString('tr-TR') + ' fiş · En iyi el: ' + (s.bestHand || '–') + ' · ' + (s.hands || 0) + ' el' : ''; } menuBest(); window.onMenu = menuBest;
+let P = null;
+const rv = c => c.r === 1 ? 14 : c.r;
+function evalHand(h) { const rs = h.map(rv).sort((a, b) => a - b), cnt = {}; rs.forEach(r => cnt[r] = (cnt[r] || 0) + 1); const groups = Object.entries(cnt).map(([r, n]) => [+r, n]).sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  const flush = h.every(c => c.s === h[0].s), uniq = groups.length === 5, wheel = rs.join() === '2,3,4,5,14', straight = uniq && (rs[4] - rs[0] === 4 || wheel);
+  if (straight && flush) return rs[0] === 10 ? 'ROYAL' : 'SF'; if (groups[0][1] === 4) return 'K4'; if (groups[0][1] === 3 && groups[1][1] === 2) return 'FH'; if (flush) return 'FL'; if (straight) return 'ST'; if (groups[0][1] === 3) return 'K3'; if (groups[0][1] === 2 && groups[1][1] === 2) return 'TP'; if (groups[0][1] === 2 && groups[0][0] >= 11) return 'JB'; return null; }
+const mult = (k, bet) => k === 'ROYAL' && bet === 100 ? 800 : (PAY.find(p => p[0] === k) || [0, 0, 0])[2];
+function startGame() { startCommon(); P = { chips: START, bet: Math.min(CFG.bet, START), phase: 'bet', hand: [], held: [false, false, false, false, false], n: 0, peak: START, best: null, wins: 0, deck: [] }; drawPay(); renderCards(); hud(); setMsg('Bahsini seç, <b>DAĞIT</b>’a bas'); setBtn(); }
+window.onAgain = startGame;
+function drawPay(on, can) { const t = $('pay'); t.innerHTML = PAY.map(([k, n, m]) => '<tr class="' + (k === on ? 'on' : '') + (k === can ? ' can' : '') + '"><td>' + n + '</td><td>' + (mult(k, P.bet) * P.bet).toLocaleString('tr-TR') + '</td></tr>').join(''); }
+function hud() { $('hCh').textContent = P.chips.toLocaleString('tr-TR'); $('hBet').textContent = P.bet; $('hN').textContent = P.n; }
+function setMsg(h) { $('msg').innerHTML = h; }
+function betSeg() { seg('sBet', BETS.map(b => [b, b + ' fiş']), P ? P.bet : CFG.bet, v => { if (!P || P.phase !== 'bet') return; P.bet = +v; CFG.bet = +v; save('besli_cfg', CFG); if (P.bet > P.chips) { toast('Yetersiz fiş'); } drawPay(); hud(); setBtn(); }); }
+betSeg();
+function setBtn() { const g = $('bGo'); g.textContent = P.phase === 'bet' ? 'DAĞIT · ' + P.bet : 'ÇEK'; g.disabled = G.busy || (P.phase === 'bet' && P.bet > P.chips); $('sBet').querySelectorAll('button').forEach(b => { b.disabled = P.phase !== 'bet' || +b.dataset.v > P.chips; b.style.opacity = b.disabled ? .35 : ''; }); $('bCash').disabled = P.phase !== 'bet' || G.busy; $('bHint').disabled = P.phase !== 'draw' || G.busy; }
+function renderCards(winIdx) { const box = $('cards'); box.innerHTML = '';
+  for (let i = 0; i < 5; i++) { const c = P.hand[i], s = document.createElement('div'); s.className = 'slotc'; const e = c ? cardEl(c, { face: !c.down }) : cardEl({ r: 1, s: 'S', id: 0 }, { face: false }); if (!c) e.style.opacity = '.35'; if (P.held[i] && P.phase === 'draw') e.classList.add('held'); if (winIdx && winIdx.includes(i)) e.classList.add('win'); e.onclick = () => toggle(i); const t = document.createElement('div'); t.className = 'tag' + (P.held[i] && P.phase === 'draw' ? ' on' : ''); t.textContent = 'TUT'; t.onclick = () => toggle(i); s.append(e, t); box.appendChild(s); } }
+function toggle(i) { if (!P || P.phase !== 'draw' || G.busy) return; P.held[i] = !P.held[i]; AU.click(); vib(6); renderCards(); }
+async function go() { if (!P || G.busy || G.state !== 'play') return; const run = G.run;
+  if (P.phase === 'bet') { if (P.bet > P.chips) { AU.error(); return toast('Yetersiz fiş'); } P.chips -= P.bet; P.n++; P.deck = newDeck(); P.hand = [0, 0, 0, 0, 0].map(() => ({ ...P.deck.pop(), down: true })); P.held = [false, false, false, false, false]; P.phase = 'draw'; G.busy = true; hud(); drawPay(); renderCards(); setBtn(); AU.deal(5);
+    for (let i = 0; i < 5; i++) { await sleep(90); if (run !== G.run) return; P.hand[i].down = false; renderCards(); AU.flip(); }
+    G.busy = false; const k = evalHand(P.hand); drawPay(null, k); setMsg(k ? 'Elinde <b>' + PAY.find(p => p[0] === k)[1] + '</b> var · tut ve çek' : 'Tutacağın kartlara dokun, sonra <b>ÇEK</b>'); setBtn(); vib(10); return; }
+  // draw phase
+  G.busy = true; setBtn(); const repl = [0, 1, 2, 3, 4].filter(i => !P.held[i]); repl.forEach(i => P.hand[i] = { ...P.deck.pop(), down: true }); renderCards(); if (repl.length) AU.deal(repl.length);
+  for (const i of repl) { await sleep(110); if (run !== G.run) return; P.hand[i].down = false; renderCards(); AU.flip(); }
+  await sleep(250); if (run !== G.run) return; const k = evalHand(P.hand), m = k ? mult(k, P.bet) : 0, won = m * P.bet; P.chips += won; P.peak = Math.max(P.peak, P.chips);
+  if (k) { P.wins++; const ord = PAY.findIndex(p => p[0] === k); if (P.best == null || ord < P.best) P.best = ord; }
+  stat('besli', o => { o.hands = (o.hands || 0) + 1; if (k) { const ord = PAY.findIndex(p => p[0] === k), prev = PAY.findIndex(p => p[1] === o.bestHand); if (prev < 0 || ord < prev) o.bestHand = PAY[ord][1]; } });
+  P.phase = 'bet'; drawPay(k); renderCards(k ? winCards(P.hand, k) : null); hud();
+  if (k) { const nm = PAY.find(p => p[0] === k)[1]; setMsg(nm + '! <b>+' + won.toLocaleString('tr-TR') + '</b> fiş'); if (m >= 25) { banner(up(nm), '', '+' + won + ' fiş'); AU.big(); FX.burst(m >= 50 ? 160 : 80); vib([30, 40, 80]); } else if (m > 1) { AU.win(); FX.burst(25); vib(25); } else { AU.good(); vib(12); } }
+  else { setMsg('Kazanç yok · yeni el için <b>DAĞIT</b>'); AU.lose(); }
+  G.busy = false; if (P.bet > P.chips) { const nb = BETS.filter(b => b <= P.chips).pop(); if (nb) { P.bet = nb; betSeg(); drawPay(k); hud(); } }
+  setBtn(); if (P.chips < BETS[0]) { await sleep(900); if (run !== G.run) return; finish(true); } }
+function winCards(h, k) { if (['ROYAL', 'SF', 'FH', 'FL', 'ST'].includes(k)) return [0, 1, 2, 3, 4]; const cnt = {}; h.forEach(c => cnt[rv(c)] = (cnt[rv(c)] || 0) + 1); return h.map((c, i) => cnt[rv(c)] >= 2 && (k !== 'JB' || rv(c) >= 11) ? i : -1).filter(i => i >= 0); }
+function finish(bust) { if (!P) return; G.busy = true; let rec = false; const score = bust ? P.peak : Math.max(P.chips, P.peak);
+  stat('besli', o => { o.plays = (o.plays || 0) + 1; rec = score > (o.best || 0) && (o.best || 0) > 0; o.best = Math.max(o.best || 0, score); });
+  showResult({ title: bust ? 'FİŞLER BİTTİ' : P.chips >= START ? 'KÂRDA KAPATTIN!' : 'KASA KAPANDI', lose: bust || P.chips < START, score: score.toLocaleString('tr-TR'), unit: 'EN YÜKSEK KASA', rec, html: 'Oynanan el <b>' + P.n + '</b> · Kazanan el ' + P.wins + '<br>Kapanış kasası ' + P.chips.toLocaleString('tr-TR') + ' fiş' + (P.best != null ? '<br>En iyi el: <b>' + PAY[P.best][1] + '</b>' : ''), again: '↻ YENİ KASA (1000)' }); }
+/* ---- strategy (simplified optimal Jacks or Better) ---- */
+function suggest(h) { const idx = [0, 1, 2, 3, 4], R = h.map(rv), k = evalHand(h), all = [true, true, true, true, true];
+  const cnt = {}; R.forEach(r => cnt[r] = (cnt[r] || 0) + 1); const mask = f => idx.map(i => f(i));
+  if (['ROYAL', 'SF', 'FH', 'FL', 'ST'].includes(k)) return all; if (k === 'K4') return mask(i => cnt[R[i]] === 4);
+  const bySuit = s => idx.filter(i => h[i].s === s), high = i => R[i] >= 11;
+  for (const s of SUITS) { const roy = bySuit(s).filter(i => R[i] >= 10); if (roy.length === 4) return mask(i => roy.includes(i)); }
+  if (k === 'K3') return mask(i => cnt[R[i]] === 3);
+  const sfDraw = n => { for (const s of SUITS) { const ss = bySuit(s); if (ss.length < n) continue; const combos = choose(ss, n); for (const cb of combos) { const rr = cb.map(i => R[i]).sort((a, b) => a - b); const lo = rr.map(r => r === 14 ? 1 : r).sort((a, b) => a - b); if (rr[n - 1] - rr[0] <= 4 || lo[n - 1] - lo[0] <= 4) return cb; } } return null; };
+  let sf = sfDraw(4); if (sf) return mask(i => sf.includes(i)); if (k === 'TP') return mask(i => cnt[R[i]] === 2); if (k === 'JB') return mask(i => cnt[R[i]] === 2 && R[i] >= 11);
+  for (const s of SUITS) { const roy = bySuit(s).filter(i => R[i] >= 10); if (roy.length === 3) return mask(i => roy.includes(i)); }
+  for (const s of SUITS) { const ss = bySuit(s); if (ss.length === 4) return mask(i => ss.includes(i)); }
+  const pair = idx.filter(i => cnt[R[i]] === 2); if (pair.length) return mask(i => pair.includes(i));
+  const u = [...new Set(R)].sort((a, b) => a - b); for (let lo = 2; lo <= 10; lo++) { const run = [lo, lo + 1, lo + 2, lo + 3]; if (run.every(r => u.includes(r)) && lo + 3 < 14) { const used = new Set(); return mask(i => run.includes(R[i]) && !used.has(R[i]) && used.add(R[i])); } }
+  for (const s of SUITS) { const hs = bySuit(s).filter(high); if (hs.length >= 2) { const two = hs.slice(0, 2); return mask(i => two.includes(i)); } }
+  sf = sfDraw(3); if (sf) return mask(i => sf.includes(i));
+  const hs = idx.filter(high).sort((a, b) => R[a] - R[b]); if (hs.length >= 2) { const two = hs.slice(0, 2); return mask(i => two.includes(i)); } if (hs.length === 1) return mask(i => i === hs[0]);
+  return [false, false, false, false, false]; }
+function choose(a, n) { if (n === 0) return [[]]; if (a.length < n) return []; const [f, ...rest] = a; return choose(rest, n - 1).map(c => [f, ...c]).concat(choose(rest, n)); }
+function showHint() { if (!P || P.phase !== 'draw' || G.busy) return; P.held = suggest(P.hand); AU.click(); renderCards(); const n = P.held.filter(Boolean).length; toast(n ? n + ' kart tutmanı öneririm' : 'Hepsini değiştir'); }
+$('bGo').onclick = go; $('bHint').onclick = showHint;
+let cashArm = 0; $('bCash').onclick = () => { if (!P || P.phase !== 'bet' || G.busy) return; const n = Date.now(); if (n - cashArm > 2500 && !DEMO) { cashArm = n; toast('Kasayı kapatmak için tekrar dokun'); return; } finish(false); };
+window.onKey = e => { if (G.state !== 'play') return false; const n = +e.key; if (n >= 1 && n <= 5) { toggle(n - 1); return true; } if (e.key === 'Enter' || e.key === ' ') { go(); return true; } return false; };
+window.demoTick = () => { if (G.state !== 'play' || !P || G.busy) return; if (P.phase === 'draw') { P.held = suggest(P.hand); renderCards(); } if (P.n >= 25 && P.phase === 'bet') return finish(false); go(); };
+window.DEMO_STEP = .9;
+window.__demoProgress = () => P ? { chips: P.chips, hands: P.n } : null;
+window.__game = { G, setSpeed: s => { G.speed = s; }, get P() { return P; }, evalHand, suggest, go, toggle, startGame, finish };
+
+</script>
+</body>
+</html>

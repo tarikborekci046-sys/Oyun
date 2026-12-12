@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QX96QP4QHV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QX96QP4QHV');
+</script>
+<meta name="theme-color" content="#0e1410">
+<meta name="description" content="Katmanlı karolardan serbest olan eşleri bul ve temizle! Her dizilim çözülebilir.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Karo Eşle · OYUN</title>
+<style>
+:root{--bg:#0e1410;--bg2:#2a4a2e;--ac:#ffd36b;--acd:#3a2a00}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg)}
+body{min-height:100%;min-height:100dvh;background:radial-gradient(130% 70% at 50% -10%,var(--bg2) 0%,var(--bg) 70%) fixed;color:#fff;font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;border:0;background:none}
+.hd{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:linear-gradient(var(--bg) 55%,transparent)}
+#back{flex:none;color:#fff;text-decoration:none;font:900 12px system-ui;letter-spacing:.06em;background:rgba(0,0,0,.32);border:2px solid rgba(255,255,255,.22);padding:7px 11px;border-radius:999px;white-space:nowrap}
+#back:active{transform:translateY(1px)}
+.ttl{flex:1;min-width:0;text-align:center;font:900 italic clamp(17px,5.4vw,24px)/1 "Trebuchet MS",system-ui;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.ttl b{color:var(--ac)}
+.ib{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.32);border:2px solid rgba(255,255,255,.22);font:900 15px system-ui;display:flex;align-items:center;justify-content:center}
+.ib.off{opacity:.5}
+#demoTag{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:21;font:900 10px system-ui;letter-spacing:.2em;background:#ff3d8b;padding:3px 9px;border-radius:999px;pointer-events:none}
+#app{width:100%;max-width:520px;margin:0 auto;padding:2px 12px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:10px}
+.hud{display:flex;gap:6px;justify-content:center}
+.chip{flex:1;max-width:120px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:5px 6px;text-align:center;min-width:0}
+.chip small{display:block;font:800 9px system-ui;letter-spacing:.14em;opacity:.72;white-space:nowrap}
+.chip b{display:block;font:900 18px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.hot b{color:var(--ac)}
+.seg{display:flex;background:rgba(0,0,0,.3);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;padding:8px 4px;border-radius:999px;font:900 12px system-ui;letter-spacing:.03em;white-space:nowrap;color:rgba(255,255,255,.8)}
+.seg button.on{background:var(--ac);color:var(--acd,#111);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:11px 10px;border-radius:14px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.16);font:900 14px system-ui;letter-spacing:.02em;white-space:nowrap;transition:transform .1s,background .2s}
+.btn:active{transform:translateY(2px)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acd,#111);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn.on{background:var(--ac);color:var(--acd,#111);border-color:var(--ac)}
+.btn:disabled,.btn.dis{opacity:.38;pointer-events:none}
+.btn small{font:800 11px system-ui;opacity:.75}
+.tip{text-align:center;font:700 12px/1.4 system-ui;opacity:.7;padding:0 6px}
+.board{position:relative;margin:0 auto;touch-action:none}
+#ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,3,18,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+#ov.on{opacity:1;pointer-events:auto}
+.ob{width:100%;max-width:340px;background:linear-gradient(160deg,var(--bg2),var(--bg));border:2px solid rgba(255,255,255,.18);border-radius:24px;padding:22px 18px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5);transform:scale(.85);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+#ov.on .ob{transform:scale(1)}
+.oe{font-size:46px;line-height:1}
+.ob h2{font:900 italic 30px/1.05 "Trebuchet MS",system-ui;margin:8px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.ob p{opacity:.82;font-weight:700;font-size:14px}
+.ost{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.ost div{flex:1;background:rgba(0,0,0,.28);border-radius:12px;padding:7px 4px}
+.ost small{display:block;font:800 9px system-ui;letter-spacing:.12em;opacity:.7}
+.ost b{font:900 19px system-ui}
+.obtn{display:flex;flex-direction:column;gap:8px}
+.obtn .btn{padding:13px}
+.rec{display:inline-block;margin-top:8px;font:900 12px system-ui;letter-spacing:.14em;background:#ffd23f;color:#3a1a00;padding:5px 12px;border-radius:999px;animation:recP 1s ease-in-out infinite}
+@keyframes recP{50%{transform:scale(1.08)}}
+.stars{font-size:34px;letter-spacing:4px;margin-top:6px}
+.stars i{font-style:normal;color:rgba(255,255,255,.2)}.stars i.on{color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.7)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,30px);opacity:0;background:rgba(10,5,30,.94);border:1px solid rgba(255,255,255,.15);padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:40;transition:.25s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.pop{animation:popA .22s ease-out}
+@keyframes popA{50%{transform:scale(1.18)}}
+.hide{display:none!important}
+@media(min-width:700px){#app{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#bd{width:min(100%,366px);margin:4px auto 0}
+.tk{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(160deg,#fffbea,#e8dcb8);box-shadow:3px 4px 0 #8a7a50,4px 6px 6px rgba(0,0,0,.45);font-size:var(--fs,24px);line-height:1;transition:transform .15s,opacity .25s,filter .2s;cursor:pointer}
+.tk.bl{filter:brightness(.62) saturate(.7)}
+.tk.sel{transform:translateY(-4px);background:linear-gradient(160deg,#fff3a0,#ffd36b);box-shadow:3px 4px 0 #a07a10,0 0 0 3px var(--ac),4px 8px 10px rgba(0,0,0,.5)}
+.tk.hn{animation:hnK .6s ease-in-out 4}
+@keyframes hnK{50%{background:#9cff9c}}
+.tk.gone{opacity:0;transform:scale(.4) rotate(12deg);pointer-events:none}
+.tk.no{animation:shk .3s}
+
+</style>
+</head>
+<body>
+<header class="hd"><a id="back" href="./" aria-label="Ana sayfaya dön">← OYUN</a><div class="ttl">KARO <b>EŞLE</b></div><button class="ib" id="mute" aria-label="Sesi aç/kapat">♪</button></header>
+<main id="app">
+<div class="seg" id="sSize"></div>
+<div class="hud"><div class="chip hot"><small>KALAN</small><b id="hLeft">0</b></div><div class="chip"><small>EŞ VAR</small><b id="hPairs">0</b></div><div class="chip"><small>SÜRE</small><b id="hTime">0:00</b></div><div class="chip"><small>REKOR</small><b id="hBest">–</b></div></div>
+<div class="board" id="bd" aria-label="Karo yığını"></div>
+<div class="row"><button class="btn" id="bUndo">↶ Geri Al</button><button class="btn" id="bHint">💡 İpucu <small id="hN">0</small></button><button class="btn" id="bShuf">🔀 Karıştır <small id="hS">0</small></button></div>
+<div class="row"><button class="btn" id="bRe">↻ Tekrar</button><button class="btn" id="bNew">→ Yeni Dizilim</button></div>
+<p class="tip" id="tip">Sadece üstü boş ve sağı ya da solu açık (parlak) karoları seçebilirsin. Aynı iki karoyu eşleştirip yığını temizle!</p>
+
+</main>
+<div id="ov" role="dialog" aria-modal="true"><div class="ob"><div class="oe">🧩</div><h2></h2><p></p><div class="oex"></div><div class="ost"></div><div class="obtn"></div></div></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ---- OYUN · Zekâ & Bulmaca ortak çekirdek (zeka3) ---- */
+const $ = id => document.getElementById(id);
+const QS = new URLSearchParams(location.search), DEMO = QS.has('demo'), DAILY = QS.has('daily');
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function stat(key, fn) { if (DEMO) return {}; const s = load('oyun_stats', {}) || {}; s.v = 1; s[key] = s[key] || {}; fn(s[key]); save('oyun_stats', s); return s[key]; }
+function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function RNG(seed) { let a = (seed >>> 0) || 1; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a => a[Math.floor(f() * a.length)]; f.shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(f() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }; return f; }
+const _d = new Date(), TODAY = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0');
+const dailySeed = tag => hashStr(tag + '|' + TODAY);
+const newSeed = () => (Math.random() * 4294967296) >>> 0;
+const fmtT = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtN = n => Math.floor(n).toLocaleString('tr-TR');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/* ---- ses (Web Audio, dosyasız) ---- */
+const AU = {
+  c: null, on: load('oyun_sound', 1) !== 0,
+  init() { if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } try { this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} },
+  tone(f, d, type, v, f2, delay) { if (!this.on || !this.c || DEMO && this.quietDemo) return; try { const c = this.c, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03); } catch (e) {} },
+  click() { this.tone(720, .04, 'triangle', .1); },
+  tap(k) { this.tone(420 + (k || 0) * 60, .06, 'triangle', .14); },
+  slide() { this.tone(260, .07, 'sine', .12, 200); },
+  place() { this.tone(300, .08, 'square', .08, 180); this.tone(520, .06, 'triangle', .1, 0, .03); },
+  merge(k) { const f = 330 * Math.pow(1.06, k || 0); this.tone(f, .1, 'triangle', .18); this.tone(f * 1.5, .12, 'sine', .12, 0, .05); },
+  good() { this.tone(660, .1, 'triangle', .2); this.tone(990, .16, 'triangle', .2, 0, .07); },
+  combo(n) { for (let i = 0; i < Math.min(5, n + 1); i++) this.tone(520 * Math.pow(1.19, i), .12, 'triangle', .17, 0, i * .06); },
+  bad() { this.tone(150, .35, 'sawtooth', .2, 95); this.tone(158, .35, 'square', .09, 100); },
+  pour() { for (let i = 0; i < 4; i++) this.tone(500 + i * 70 + Math.random() * 40, .07, 'sine', .1, 0, i * .05); },
+  win() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => this.tone(f, i > 4 ? .4 : .18, 'triangle', .2, 0, i * .1)); },
+  lose() { this.tone(330, .6, 'sawtooth', .18, 200); this.tone(415, .6, 'square', .08, 250); },
+  boom() { this.tone(90, .6, 'sawtooth', .3, 40); this.tone(60, .5, 'square', .2, 30, .05); }
+};
+function vib(p) { if (DEMO) return; try { const ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); } catch (e) {} } /* titreşim yalnızca ilk gerçek dokunuştan sonra */
+/* ---- demo döngüsü (?demo=1) ---- */
+function demoRun(step, ms, first) { if (!DEMO) return; const tick = () => { const d = step(); setTimeout(tick, d || ms); }; setTimeout(tick, first || 900); }
+addEventListener('pointerdown', () => AU.init(), { capture: true }); addEventListener('keydown', () => AU.init(), { capture: true });
+(() => { const m = $('mute'); if (!m) return; const set = () => { m.textContent = AU.on ? '♪' : '✕'; m.classList.toggle('off', !AU.on); }; set(); m.addEventListener('click', () => { AU.on = !AU.on; save('oyun_sound', AU.on ? 1 : 0); set(); if (AU.on) AU.click(); }); })();
+if (DEMO) { const t = document.createElement('div'); t.id = 'demoTag'; t.textContent = 'DEMO'; document.body.appendChild(t); }
+/* ---- toast ---- */
+let _tt = 0; function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('show'), ms || 1700); }
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function popEl(el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+/* ---- konfeti / parçacık ---- */
+const FX = (() => {
+  const c = $('fx'), x = c.getContext('2d'); let P = [], run = false, D = 1;
+  function size() { D = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * D; c.height = innerHeight * D; }
+  size(); addEventListener('resize', size);
+  function loop() { x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight); P = P.filter(p => (p.l -= 1 / 60) > 0);
+    for (const p of P) { p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.globalAlpha = Math.min(1, p.l * 2); x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.r); if (p.sq) x.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); else { x.beginPath(); x.arc(0, 0, p.s, 0, 6.283); x.fill(); } x.restore(); }
+    x.globalAlpha = 1; if (P.length) requestAnimationFrame(loop); else { run = false; x.clearRect(0, 0, innerWidth, innerHeight); } }
+  function burst(px, py, n, cols, o) { o = o || {}; cols = cols || ['#ffd23f', '#ff3d8b', '#25e8ff', '#b6ff3d', '#b57bff']; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v || 4) * (0.4 + Math.random()); P.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 2), g: o.g == null ? .18 : o.g, s: (o.s || 3) * (0.6 + Math.random() * .8), c: cols[i % cols.length], l: (o.l || .9) * (0.6 + Math.random() * .6), r: Math.random() * 6, vr: (Math.random() - .5) * .3, sq: Math.random() < .5 }); } if (!run && P.length) { run = true; requestAnimationFrame(loop); } }
+  function rain() { for (let i = 0; i < 8; i++) setTimeout(() => burst(innerWidth * (0.1 + Math.random() * .8), innerHeight * (0.15 + Math.random() * .3), 22, null, { v: 6, up: 3, l: 1.5, s: 4 }), i * 120); }
+  function at(el, n, cols, o) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n, cols, o); }
+  return { burst, rain, at };
+})();
+/* ---- sonuç penceresi ---- */
+const OV = {
+  open: false, btns: [],
+  show(o) {
+    const ov = $('ov'); this.open = true; this.btns = o.buttons || [];
+    ov.querySelector('.oe').textContent = o.emoji || '🧩'; ov.querySelector('h2').textContent = o.title || '';
+    ov.querySelector('p').innerHTML = o.sub || '';
+    const st = ov.querySelector('.ost'); st.innerHTML = ''; (o.stats || []).forEach(([k, v]) => { const d = document.createElement('div'); d.innerHTML = '<small></small><b></b>'; d.firstChild.textContent = k; d.lastChild.textContent = v; st.appendChild(d); }); st.classList.toggle('hide', !(o.stats || []).length);
+    const ex = ov.querySelector('.oex'); ex.innerHTML = (o.record ? '<span class="rec">★ YENİ REKOR!</span>' : '') + (o.stars != null ? '<div class="stars">' + [1, 2, 3].map(i => '<i class="' + (i <= o.stars ? 'on' : '') + '">★</i>').join('') + '</div>' : '');
+    const bb = ov.querySelector('.obtn'); bb.innerHTML = ''; this.btns.forEach((b, i) => { const e = document.createElement('button'); e.className = 'btn' + (i === 0 ? ' pri' : ''); e.textContent = b.t; e.id = b.id || ''; e.addEventListener('click', () => { AU.click(); OV.hide(); b.fn(); }); bb.appendChild(e); });
+    ov.classList.add('on'); if (o.record) setTimeout(() => FX.rain(), 120);
+  },
+  hide() { $('ov').classList.remove('on'); this.open = false; }
+};
+addEventListener('keydown', e => { if (OV.open && (e.key === 'Enter' || e.key === ' ' || e.key === 'r' || e.key === 'R') && OV.btns[0]) { e.preventDefault(); const b = OV.btns[0]; OV.hide(); AU.click(); b.fn(); } });
+/* ---- segment düğmeleri ---- */
+function seg(el, items, cur, cb) { el.innerHTML = ''; items.forEach(([v, label]) => { const b = document.createElement('button'); b.textContent = label; b.dataset.v = v; b.classList.toggle('on', String(v) === String(cur)); b.addEventListener('click', () => { if (DEMO) return; el.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); AU.click(); cb(v); }); el.appendChild(b); }); }
+function segSet(el, v) { el.querySelectorAll('button').forEach(q => q.classList.toggle('on', q.dataset.v === String(v))); }
+/* ---- kronometre ---- */
+function Clock(el) { let t0 = 0, acc = 0, run = false, iv = 0; const tick = () => { if (el) el.textContent = fmtT(get()); }; const get = () => (acc + (run ? (performance.now() - t0) : 0)) / 1000;
+  return { start() { if (run) return; run = true; t0 = performance.now(); clearInterval(iv); iv = setInterval(tick, 250); tick(); }, stop() { if (!run) return; acc += performance.now() - t0; run = false; clearInterval(iv); tick(); }, reset() { run = false; acc = 0; clearInterval(iv); tick(); }, get, get running() { return run; } }; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && window.__onHide) window.__onHide(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.board')) e.preventDefault(); });
+
+/* ---- Karo Eşle (katmanlı karo eşleştirme) ---- */
+const SYM = ['🍎', '🍋', '🍇', '🍒', '🥝', '🌸', '🌻', '🍀', '⭐', '🌙', '⚡', '❄️', '🔥', '💧', '🎈', '🎲', '🔷', '🔶', '💎', '🐚', '🍄', '🌵'];
+function rect(z, x0, y0, w, h, skip) { const o = []; for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (!(skip && skip(x, y))) o.push([x, y, z]); return o; }
+const corner = (x, y) => (x === 0 || x === 7) && (y === 0 || y === 5);
+const LAYOUTS = {
+  k: [...rect(0, 1, 1, 6, 4), ...rect(1, 2, 2, 4, 2), ...rect(2, 3, 2, 2, 2)],
+  o: [...rect(0, 0, 0, 8, 6, corner), ...rect(1, 2, 1, 4, 4), ...rect(2, 3, 2, 2, 2)],
+  z: [...rect(0, 0, 0, 8, 6), ...rect(1, 1, 1, 6, 4), ...rect(2, 2, 2, 4, 2), ...rect(3, 3, 2, 2, 2)]
+};
+const KEY = 'karo_v1', S = load(KEY, {}) || {}; S.best = S.best || {};
+const G = { L: DEMO ? 'k' : (S.L || 'k'), T: [], sym: [], alive: [], sel: -1, hist: [], hints: 0, shuf: 0, state: 'play', hint: [], init: null };
+const bd = $('bd'), clock = Clock($('hTime'));
+let at = new Map();
+const k3 = (x, y, z) => x + ',' + y + ',' + z;
+function free(i, alive) { const [x, y, z] = G.T[i], A = alive || G.alive, has = (a, b, c) => { const j = at.get(k3(a, b, c)); return j != null && A[j]; }; if (has(x, y, z + 1)) return false; return !has(x - 1, y, z) || !has(x + 1, y, z); }
+/* tersten çift yerleştirme: serbest karolardan rastgele çiftler seçip sırayla kaldırarak çözüm sırası üretir */
+function pairOrder(idx, r) { for (let t = 0; t < 400; t++) { const A = new Array(G.T.length).fill(0); idx.forEach(i => A[i] = 1); const order = []; let left = idx.length, ok = true;
+    while (left) { const fr = idx.filter(i => A[i] && free(i, A)); if (fr.length < 2) { ok = false; break; } r.shuffle(fr); const a = fr[0], b = fr[1]; A[a] = A[b] = 0; order.push([a, b]); left -= 2; }
+    if (ok) return order; } return null; }
+function deal(seed) { const r = RNG(seed); G.T = LAYOUTS[G.L].map(p => p.slice()); at = new Map(G.T.map((p, i) => [k3(...p), i])); const idx = G.T.map((_, i) => i), order = pairOrder(idx, r);
+  const kinds = r.shuffle(SYM.slice()).slice(0, Math.min(SYM.length, Math.ceil(order.length / 2))); G.sym = new Array(G.T.length); order.forEach(([a, b], k) => { G.sym[a] = G.sym[b] = kinds[k % kinds.length]; });
+  G.solution = order; G.init = G.sym.slice(); restart(); }
+function restart() { G.sym = G.init.slice(); G.alive = G.T.map(() => 1); G.sel = -1; G.hist = []; G.hints = 0; G.shuf = 0; G.state = 'play'; G.hint = []; clock.reset(); OV.hide(); render(); }
+function render() { bd.innerHTML = ''; const W = Math.min(bd.clientWidth || 366, 366), tw = (W - 14) / 8, th = tw * 1.24; bd.style.height = (th * 6 + 12) + 'px'; bd.style.setProperty('--fs', Math.round(tw * .56) + 'px');
+  G.T.map((p, i) => i).sort((a, b) => G.T[a][2] - G.T[b][2] || G.T[a][1] - G.T[b][1] || G.T[a][0] - G.T[b][0]).forEach(i => { const [x, y, z] = G.T[i], d = document.createElement('div'); d.className = 'tk'; d.dataset.i = i; d.style.width = (tw - 3) + 'px'; d.style.height = (th - 4) + 'px'; d.style.left = (x * tw + 8 - z * 5) + 'px'; d.style.top = (y * th + 6 - z * 6) + 'px'; d.style.zIndex = z * 10 + y; d.textContent = G.sym[i]; bd.appendChild(d); }); paint(); }
+function pairs() { const fr = G.alive.map((a, i) => a && free(i) ? i : -1).filter(i => i >= 0), by = {}, out = []; fr.forEach(i => (by[G.sym[i]] = by[G.sym[i]] || []).push(i)); Object.values(by).forEach(a => { if (a.length >= 2) out.push([a[0], a[1]]); }); return out; }
+function paint() { const left = G.alive.reduce((s, a) => s + a, 0); bd.querySelectorAll('.tk').forEach(d => { const i = +d.dataset.i; d.textContent = G.sym[i]; d.classList.toggle('gone', !G.alive[i]); d.classList.toggle('bl', !!G.alive[i] && !free(i)); d.classList.toggle('sel', i === G.sel); d.classList.toggle('hn', G.hint.includes(i)); });
+  $('hLeft').textContent = left; $('hPairs').textContent = pairs().length; $('hN').textContent = G.hints; $('hS').textContent = G.shuf; const b = S.best[G.L]; $('hBest').textContent = b ? fmtT(b) : '–'; $('bUndo').classList.toggle('dis', !G.hist.length || G.state !== 'play'); }
+function pick(i) { if (G.state !== 'play' || !G.alive[i]) return; if (!free(i)) { const d = bd.querySelector('[data-i="' + i + '"]'); d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); AU.bad(); vib(25); toast('Bu karo kapalı: üstü ya da iki yanı dolu'); return; }
+  clock.start(); if (G.sel === i) { G.sel = -1; AU.click(); paint(); return; }
+  if (G.sel >= 0 && G.sym[G.sel] === G.sym[i]) { const a = G.sel; G.alive[a] = G.alive[i] = 0; G.hist.push([a, i]); G.sel = -1; G.hint = []; AU.merge(G.hist.length % 8); vib(12); const el = bd.querySelector('[data-i="' + i + '"]'); FX.at(el, 14, null, { v: 3, s: 2.5 }); paint(); after(); return; }
+  G.sel = i; AU.tap(2); paint(); }
+function after() { if (!G.alive.some(a => a)) return win(); if (!pairs().length) { if (DEMO) { setTimeout(shuffle, 500); return; } AU.lose(); OV.show({ emoji: '🔀', title: 'Eş Kalmadı!', sub: 'Açık karolar arasında eşleşen çift yok. Karıştırarak devam edebilirsin.', buttons: [{ t: '🔀 Karıştır', id: 'oShuf', fn: () => shuffle() }, { t: '↶ Geri Al', id: 'oUndo', fn: () => undo() }] }); } }
+function undo() { if (!G.hist.length || G.state !== 'play') return; const [a, b] = G.hist.pop(); G.alive[a] = G.alive[b] = 1; G.sel = -1; AU.click(); paint(); }
+function hint() { if (G.state !== 'play') return null; const p = pairs(); if (!p.length) { toast('Eş yok, karıştır!'); return null; } G.hints++; G.hint = p[0]; AU.good(); paint(); return p[0]; }
+function shuffle() { if (G.state !== 'play') return; const idx = G.alive.map((a, i) => a ? i : -1).filter(i => i >= 0), r = RNG(newSeed()), order = pairOrder(idx, r); if (!order) { toast('Karıştırılamadı'); return; }
+  const cnt = {}; idx.forEach(i => cnt[G.sym[i]] = (cnt[G.sym[i]] || 0) + 1); const bag = []; Object.entries(cnt).forEach(([s, n]) => { for (let k = 0; k < n / 2; k++) bag.push(s); }); r.shuffle(bag); order.forEach(([a, b], k) => { G.sym[a] = G.sym[b] = bag[k]; });
+  G.shuf++; G.sel = -1; G.hint = []; AU.pour(); paint(); }
+function win() { G.state = 'won'; clock.stop(); const t = clock.get(); AU.win(); vib([30, 60, 30, 60, 80]); FX.rain(); paint(); const stars = !G.hints && !G.shuf ? 3 : G.shuf <= 1 && G.hints <= 2 ? 2 : 1; let rec = false;
+  if (!DEMO) { if (!G.hints && (!S.best[G.L] || t < S.best[G.L])) { S.best[G.L] = Math.round(t); rec = true; } save(KEY, S); }
+  stat('karo', o => { o.plays = (o.plays || 0) + 1; o.solved = (o.solved || 0) + 1; o['solved_' + G.L] = (o['solved_' + G.L] || 0) + 1; if (stars === 3) o.perfect = (o.perfect || 0) + 1; });
+  if (DEMO) { setTimeout(() => deal(newSeed()), 1800); return; }
+  setTimeout(() => OV.show({ emoji: '🀄', title: 'Yığın Temiz!', sub: G.T.length + ' karonun hepsini eşleştirdin.', stars, record: rec, stats: [['SÜRE', fmtT(t)], ['İPUCU', G.hints], ['KARIŞTIR', G.shuf]], buttons: [{ t: '→ Yeni Dizilim', id: 'oNext', fn: () => deal(newSeed()) }, { t: '↻ Aynısını Tekrar', id: 'oRetry', fn: () => restart() }] }), 600); }
+bd.addEventListener('click', e => { const t = e.target.closest('.tk'); if (t && !DEMO) pick(+t.dataset.i); });
+$('bUndo').addEventListener('click', () => { if (!DEMO) undo(); }); $('bHint').addEventListener('click', () => { if (!DEMO) hint(); }); $('bShuf').addEventListener('click', () => { if (!DEMO) shuffle(); });
+$('bRe').addEventListener('click', () => { if (DEMO) return; AU.click(); restart(); }); $('bNew').addEventListener('click', () => { if (DEMO) return; AU.click(); deal(newSeed()); });
+addEventListener('resize', () => render()); window.__onHide = () => { if (G.state === 'play') clock.stop(); };
+seg($('sSize'), [['k', 'Kolay · 36'], ['o', 'Orta · 64'], ['z', 'Zor · 84']], G.L, v => { G.L = v; if (!DEMO) { S.L = v; save(KEY, S); } deal(newSeed()); });
+deal(newSeed());
+let dSol = 0; demoRun(() => { if (G.state !== 'play') return 600; const p = pairs(); if (!p.length) return 600; if (G.sel < 0) { G.hint = p[0]; pick(p[0][0]); return 420; } const q = p.find(x => x.includes(G.sel)) || p[0]; pick(q[0] === G.sel ? q[1] : q[0]); return 520; }, 500, 900);
+window.__game = { G, LAYOUTS, free, pairs, pick, undo, hint, shuffle, deal, restart };
+
+</script>
+</body>
+</html>

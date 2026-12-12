@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QX96QP4QHV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QX96QP4QHV');
+</script>
+<meta name="theme-color" content="#140c1e">
+<meta name="description" content="Çarktaki 6 harfi parmağınla birleştir, gizli Türkçe kelimelerin hepsini bul! 30+ seviye.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Kelime Çarkı · OYUN</title>
+<style>
+:root{--bg:#140c1e;--bg2:#4a2470;--ac:#ffcf4a;--acd:#3a2600}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg)}
+body{min-height:100%;min-height:100dvh;background:radial-gradient(130% 70% at 50% -10%,var(--bg2) 0%,var(--bg) 70%) fixed;color:#fff;font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;border:0;background:none}
+.hd{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:linear-gradient(var(--bg) 55%,transparent)}
+#back{flex:none;color:#fff;text-decoration:none;font:900 12px system-ui;letter-spacing:.06em;background:rgba(0,0,0,.32);border:2px solid rgba(255,255,255,.22);padding:7px 11px;border-radius:999px;white-space:nowrap}
+#back:active{transform:translateY(1px)}
+.ttl{flex:1;min-width:0;text-align:center;font:900 italic clamp(17px,5.4vw,24px)/1 "Trebuchet MS",system-ui;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.ttl b{color:var(--ac)}
+.ib{flex:none;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.32);border:2px solid rgba(255,255,255,.22);font:900 15px system-ui;display:flex;align-items:center;justify-content:center}
+.ib.off{opacity:.5}
+#demoTag{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:21;font:900 10px system-ui;letter-spacing:.2em;background:#ff3d8b;padding:3px 9px;border-radius:999px;pointer-events:none}
+#app{width:100%;max-width:520px;margin:0 auto;padding:2px 12px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:10px}
+.hud{display:flex;gap:6px;justify-content:center}
+.chip{flex:1;max-width:120px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:5px 6px;text-align:center;min-width:0}
+.chip small{display:block;font:800 9px system-ui;letter-spacing:.14em;opacity:.72;white-space:nowrap}
+.chip b{display:block;font:900 18px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.hot b{color:var(--ac)}
+.seg{display:flex;background:rgba(0,0,0,.3);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;padding:8px 4px;border-radius:999px;font:900 12px system-ui;letter-spacing:.03em;white-space:nowrap;color:rgba(255,255,255,.8)}
+.seg button.on{background:var(--ac);color:var(--acd,#111);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:11px 10px;border-radius:14px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.16);font:900 14px system-ui;letter-spacing:.02em;white-space:nowrap;transition:transform .1s,background .2s}
+.btn:active{transform:translateY(2px)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acd,#111);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn.on{background:var(--ac);color:var(--acd,#111);border-color:var(--ac)}
+.btn:disabled,.btn.dis{opacity:.38;pointer-events:none}
+.btn small{font:800 11px system-ui;opacity:.75}
+.tip{text-align:center;font:700 12px/1.4 system-ui;opacity:.7;padding:0 6px}
+.board{position:relative;margin:0 auto;touch-action:none}
+#ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,3,18,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+#ov.on{opacity:1;pointer-events:auto}
+.ob{width:100%;max-width:340px;background:linear-gradient(160deg,var(--bg2),var(--bg));border:2px solid rgba(255,255,255,.18);border-radius:24px;padding:22px 18px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5);transform:scale(.85);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+#ov.on .ob{transform:scale(1)}
+.oe{font-size:46px;line-height:1}
+.ob h2{font:900 italic 30px/1.05 "Trebuchet MS",system-ui;margin:8px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.ob p{opacity:.82;font-weight:700;font-size:14px}
+.ost{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.ost div{flex:1;background:rgba(0,0,0,.28);border-radius:12px;padding:7px 4px}
+.ost small{display:block;font:800 9px system-ui;letter-spacing:.12em;opacity:.7}
+.ost b{font:900 19px system-ui}
+.obtn{display:flex;flex-direction:column;gap:8px}
+.obtn .btn{padding:13px}
+.rec{display:inline-block;margin-top:8px;font:900 12px system-ui;letter-spacing:.14em;background:#ffd23f;color:#3a1a00;padding:5px 12px;border-radius:999px;animation:recP 1s ease-in-out infinite}
+@keyframes recP{50%{transform:scale(1.08)}}
+.stars{font-size:34px;letter-spacing:4px;margin-top:6px}
+.stars i{font-style:normal;color:rgba(255,255,255,.2)}.stars i.on{color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.7)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,30px);opacity:0;background:rgba(10,5,30,.94);border:1px solid rgba(255,255,255,.15);padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:40;transition:.25s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.pop{animation:popA .22s ease-out}
+@keyframes popA{50%{transform:scale(1.18)}}
+.hide{display:none!important}
+@media(min-width:700px){#app{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#words{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 12px;min-height:96px;padding:4px 0}
+.wd{display:flex;gap:3px}
+.wd i{width:27px;height:30px;display:flex;align-items:center;justify-content:center;font:900 17px system-ui;font-style:normal;background:rgba(0,0,0,.32);border:2px solid rgba(255,255,255,.14);border-radius:7px;color:transparent;transition:background .25s,color .25s}
+.wd.ok i{background:var(--ac);border-color:var(--ac);color:var(--acd)}
+.wd i.hn{color:#fff;border-color:var(--ac)}
+.wd.new i{animation:popA .35s ease-out both}
+#cur{height:42px;display:flex;align-items:center;justify-content:center;gap:4px;font:900 26px system-ui;letter-spacing:.08em}
+#cur span{background:rgba(255,255,255,.14);padding:2px 12px;border-radius:12px;min-width:20px}
+#cur.bad span{background:#c03050}#cur.good span{background:#2fbf71}#cur.bon span{background:#b06bff}
+#wheel{width:min(76vw,250px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(0,0,0,.3));border:3px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lines polyline{fill:none;stroke:var(--ac);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.lt{position:absolute;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;color:#2a1450;font:900 clamp(22px,7vw,30px)/1 system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.3);transition:left .3s,top .3s,background .15s,transform .15s;touch-action:none}
+.lt.on{background:var(--ac);color:var(--acd);transform:translate(-50%,-50%) scale(1.1)}
+#bSend{flex:.8}
+
+</style>
+</head>
+<body>
+<header class="hd"><a id="back" href="./" aria-label="Ana sayfaya dön">← OYUN</a><div class="ttl">KELİME <b>ÇARKI</b></div><button class="ib" id="mute" aria-label="Sesi aç/kapat">♪</button></header>
+<main id="app">
+<div class="hud"><div class="chip hot"><small>SEVİYE</small><b id="hLvl">1</b></div><div class="chip"><small>BULUNAN</small><b id="hFound">0/0</b></div><div class="chip"><small>BONUS</small><b id="hBonus">0</b></div></div>
+<div id="words" aria-label="Gizli kelimeler"></div>
+<div id="cur" aria-live="polite"></div>
+<div class="board" id="wheel" aria-label="Harf çarkı"><svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+<div class="row"><button class="btn" id="bShuf">🔀 Karıştır</button><button class="btn" id="bHint">💡 İpucu <small id="hN">0</small></button><button class="btn" id="bSend">✓ Gönder</button></div>
+<div class="row"><button class="btn" id="bPrev">← Önceki</button><button class="btn" id="bRe">↻ Tekrar</button><button class="btn" id="bNext">Sonraki →</button></div>
+<p class="tip" id="tip">Harfleri parmağını kaldırmadan sürükleyerek birleştir ya da tek tek dokunup ✓ Gönder'e bas. Listede olmayan gerçek kelimeler bonus sayılır!</p>
+
+</main>
+<div id="ov" role="dialog" aria-modal="true"><div class="ob"><div class="oe">🧩</div><h2></h2><p></p><div class="oex"></div><div class="ost"></div><div class="obtn"></div></div></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ---- OYUN · Zekâ & Bulmaca ortak çekirdek (zeka3) ---- */
+const $ = id => document.getElementById(id);
+const QS = new URLSearchParams(location.search), DEMO = QS.has('demo'), DAILY = QS.has('daily');
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function stat(key, fn) { if (DEMO) return {}; const s = load('oyun_stats', {}) || {}; s.v = 1; s[key] = s[key] || {}; fn(s[key]); save('oyun_stats', s); return s[key]; }
+function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function RNG(seed) { let a = (seed >>> 0) || 1; const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.int = n => Math.floor(f() * n); f.pick = a => a[Math.floor(f() * a.length)]; f.shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(f() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }; return f; }
+const _d = new Date(), TODAY = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0');
+const dailySeed = tag => hashStr(tag + '|' + TODAY);
+const newSeed = () => (Math.random() * 4294967296) >>> 0;
+const fmtT = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtN = n => Math.floor(n).toLocaleString('tr-TR');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/* ---- ses (Web Audio, dosyasız) ---- */
+const AU = {
+  c: null, on: load('oyun_sound', 1) !== 0,
+  init() { if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } try { this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} },
+  tone(f, d, type, v, f2, delay) { if (!this.on || !this.c || DEMO && this.quietDemo) return; try { const c = this.c, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03); } catch (e) {} },
+  click() { this.tone(720, .04, 'triangle', .1); },
+  tap(k) { this.tone(420 + (k || 0) * 60, .06, 'triangle', .14); },
+  slide() { this.tone(260, .07, 'sine', .12, 200); },
+  place() { this.tone(300, .08, 'square', .08, 180); this.tone(520, .06, 'triangle', .1, 0, .03); },
+  merge(k) { const f = 330 * Math.pow(1.06, k || 0); this.tone(f, .1, 'triangle', .18); this.tone(f * 1.5, .12, 'sine', .12, 0, .05); },
+  good() { this.tone(660, .1, 'triangle', .2); this.tone(990, .16, 'triangle', .2, 0, .07); },
+  combo(n) { for (let i = 0; i < Math.min(5, n + 1); i++) this.tone(520 * Math.pow(1.19, i), .12, 'triangle', .17, 0, i * .06); },
+  bad() { this.tone(150, .35, 'sawtooth', .2, 95); this.tone(158, .35, 'square', .09, 100); },
+  pour() { for (let i = 0; i < 4; i++) this.tone(500 + i * 70 + Math.random() * 40, .07, 'sine', .1, 0, i * .05); },
+  win() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => this.tone(f, i > 4 ? .4 : .18, 'triangle', .2, 0, i * .1)); },
+  lose() { this.tone(330, .6, 'sawtooth', .18, 200); this.tone(415, .6, 'square', .08, 250); },
+  boom() { this.tone(90, .6, 'sawtooth', .3, 40); this.tone(60, .5, 'square', .2, 30, .05); }
+};
+function vib(p) { if (DEMO) return; try { const ua = navigator.userActivation; if (navigator.vibrate && (!ua || ua.hasBeenActive)) navigator.vibrate(p); } catch (e) {} } /* titreşim yalnızca ilk gerçek dokunuştan sonra */
+/* ---- demo döngüsü (?demo=1) ---- */
+function demoRun(step, ms, first) { if (!DEMO) return; const tick = () => { const d = step(); setTimeout(tick, d || ms); }; setTimeout(tick, first || 900); }
+addEventListener('pointerdown', () => AU.init(), { capture: true }); addEventListener('keydown', () => AU.init(), { capture: true });
+(() => { const m = $('mute'); if (!m) return; const set = () => { m.textContent = AU.on ? '♪' : '✕'; m.classList.toggle('off', !AU.on); }; set(); m.addEventListener('click', () => { AU.on = !AU.on; save('oyun_sound', AU.on ? 1 : 0); set(); if (AU.on) AU.click(); }); })();
+if (DEMO) { const t = document.createElement('div'); t.id = 'demoTag'; t.textContent = 'DEMO'; document.body.appendChild(t); }
+/* ---- toast ---- */
+let _tt = 0; function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('show'), ms || 1700); }
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function popEl(el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+/* ---- konfeti / parçacık ---- */
+const FX = (() => {
+  const c = $('fx'), x = c.getContext('2d'); let P = [], run = false, D = 1;
+  function size() { D = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * D; c.height = innerHeight * D; }
+  size(); addEventListener('resize', size);
+  function loop() { x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight); P = P.filter(p => (p.l -= 1 / 60) > 0);
+    for (const p of P) { p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.globalAlpha = Math.min(1, p.l * 2); x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.r); if (p.sq) x.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); else { x.beginPath(); x.arc(0, 0, p.s, 0, 6.283); x.fill(); } x.restore(); }
+    x.globalAlpha = 1; if (P.length) requestAnimationFrame(loop); else { run = false; x.clearRect(0, 0, innerWidth, innerHeight); } }
+  function burst(px, py, n, cols, o) { o = o || {}; cols = cols || ['#ffd23f', '#ff3d8b', '#25e8ff', '#b6ff3d', '#b57bff']; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v || 4) * (0.4 + Math.random()); P.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 2), g: o.g == null ? .18 : o.g, s: (o.s || 3) * (0.6 + Math.random() * .8), c: cols[i % cols.length], l: (o.l || .9) * (0.6 + Math.random() * .6), r: Math.random() * 6, vr: (Math.random() - .5) * .3, sq: Math.random() < .5 }); } if (!run && P.length) { run = true; requestAnimationFrame(loop); } }
+  function rain() { for (let i = 0; i < 8; i++) setTimeout(() => burst(innerWidth * (0.1 + Math.random() * .8), innerHeight * (0.15 + Math.random() * .3), 22, null, { v: 6, up: 3, l: 1.5, s: 4 }), i * 120); }
+  function at(el, n, cols, o) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n, cols, o); }
+  return { burst, rain, at };
+})();
+/* ---- sonuç penceresi ---- */
+const OV = {
+  open: false, btns: [],
+  show(o) {
+    const ov = $('ov'); this.open = true; this.btns = o.buttons || [];
+    ov.querySelector('.oe').textContent = o.emoji || '🧩'; ov.querySelector('h2').textContent = o.title || '';
+    ov.querySelector('p').innerHTML = o.sub || '';
+    const st = ov.querySelector('.ost'); st.innerHTML = ''; (o.stats || []).forEach(([k, v]) => { const d = document.createElement('div'); d.innerHTML = '<small></small><b></b>'; d.firstChild.textContent = k; d.lastChild.textContent = v; st.appendChild(d); }); st.classList.toggle('hide', !(o.stats || []).length);
+    const ex = ov.querySelector('.oex'); ex.innerHTML = (o.record ? '<span class="rec">★ YENİ REKOR!</span>' : '') + (o.stars != null ? '<div class="stars">' + [1, 2, 3].map(i => '<i class="' + (i <= o.stars ? 'on' : '') + '">★</i>').join('') + '</div>' : '');
+    const bb = ov.querySelector('.obtn'); bb.innerHTML = ''; this.btns.forEach((b, i) => { const e = document.createElement('button'); e.className = 'btn' + (i === 0 ? ' pri' : ''); e.textContent = b.t; e.id = b.id || ''; e.addEventListener('click', () => { AU.click(); OV.hide(); b.fn(); }); bb.appendChild(e); });
+    ov.classList.add('on'); if (o.record) setTimeout(() => FX.rain(), 120);
+  },
+  hide() { $('ov').classList.remove('on'); this.open = false; }
+};
+addEventListener('keydown', e => { if (OV.open && (e.key === 'Enter' || e.key === ' ' || e.key === 'r' || e.key === 'R') && OV.btns[0]) { e.preventDefault(); const b = OV.btns[0]; OV.hide(); AU.click(); b.fn(); } });
+/* ---- segment düğmeleri ---- */
+function seg(el, items, cur, cb) { el.innerHTML = ''; items.forEach(([v, label]) => { const b = document.createElement('button'); b.textContent = label; b.dataset.v = v; b.classList.toggle('on', String(v) === String(cur)); b.addEventListener('click', () => { if (DEMO) return; el.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); AU.click(); cb(v); }); el.appendChild(b); }); }
+function segSet(el, v) { el.querySelectorAll('button').forEach(q => q.classList.toggle('on', q.dataset.v === String(v))); }
+/* ---- kronometre ---- */
+function Clock(el) { let t0 = 0, acc = 0, run = false, iv = 0; const tick = () => { if (el) el.textContent = fmtT(get()); }; const get = () => (acc + (run ? (performance.now() - t0) : 0)) / 1000;
+  return { start() { if (run) return; run = true; t0 = performance.now(); clearInterval(iv); iv = setInterval(tick, 250); tick(); }, stop() { if (!run) return; acc += performance.now() - t0; run = false; clearInterval(iv); tick(); }, reset() { run = false; acc = 0; clearInterval(iv); tick(); }, get, get running() { return run; } }; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && window.__onHide) window.__onHide(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.board')) e.preventDefault(); });
+
+/* ---- Kelime Çarkı ---- */
+/* Her seviye: 6 harf | hedef kelimeler | bonus kelimeler (hepsi gerçek Türkçe) */
+const LV_RAW = [
+ 'sarmal|sarmal masal salam alarm sarma arsa asma lama sal mal|ara ala maral asal arma alma ama',
+ 'kaplan|kaplan lakap kapan kalan kalp plan alan pala kan kap|nal ana kal akan ala',
+ 'kartal|kartal tarla takla karat atlar kral kart kara alt kat|katar art tak ark tara ara ala',
+ 'elmans|elmas selam elma lens sel nem sen mal sal|alem nal emsal mas',
+ 'sinema|sinema mesai esin emin sema asi ani sen nem|sine mine mani mis ise',
+ 'kazanç|kazanç kazan çanak kaza kaz kan zan naz|ana akça akan anaç',
+ 'terlik|terlik erik etik ilke ilk tek kir ter kel tel|tik',
+ 'balkon|balkon balon balo bank olan bal kol kan bak nal|ban',
+ 'tavşan|tavşan vatan tavan tava taş şan ant tan ana|ava naş',
+ 'kaptan|kaptan kapan kapat kat kap kan tan ant ana|pat tak akan',
+ 'saldır|saldır sıra sarı darı salı sır dal dar sal|ard',
+ 'gözlük|gözlük göz gök köz gül kül güz|',
+ 'bardak|bardak kadar arka kara kar dar bak ara|bar dara ark',
+ 'defter|defter dert fert ter tef efe|red tere eter',
+ 'kumsal|kumsal sulak kum kul kas mal sal|kuma',
+ 'karpuz|karpuz kupa kar kaz zar kur|pazu arz ark',
+ 'takvim|takvim vakit mavi kim tam kat mat|akit kati ima tik',
+ 'peynir|peynir peri pire yeni yer ney|yen ren pir',
+ 'sandık|sandık kadın kına dans kan kas akın|sakın kadı',
+ 'lahana|lahana alan hala han nal ana|ala',
+ 'kalemr|kalem merak kale kral elma kar mal kel|mera alem lake ark kem',
+ 'tabakl|tabak balta takla bakla bal bak kat alt|tak tabla ala',
+ 'denizl|deniz dizel deli zil diz din dil|',
+ 'mızrak|mızrak ırmak kazı kız kır arı kar kaz zar|akım ark',
+ 'ormans|orman roman oran nar mor son sor|san mars',
+ 'yaprak|yaprak arpa kaya para yaka yara kara pay ray kar|yar ara kap yap arka parka',
+ 'şekerl|şeker eşek elek leke kere kel|şer erek',
+ 'sarayk|saray ayak ayar arsa kasa kaya yara yaka kara ray|kar kas yas say ara arka',
+ 'bilgen|bilge gelin gen bel lig bin ben|',
+ 'pastal|atlas pasta aptal pala lapa tapa alt sal tas|salt tasa sap ast ala ata',
+ 'lokuma|lokum okul kola mola kum kul kol mal|oluk koma',
+ 'erkeni|erken erik ekin kene kere kin kir|iken ren',
+ 'damlar|damla alarm adam dram lama dal dar mal|ara ala dara maral'
+];
+const up = s => s.toLocaleUpperCase('tr-TR');
+const LEVELS = LV_RAW.map((s, i) => { const [l, w, b] = s.split('|'); return { n: i + 1, letters: [...up(l)], words: w.split(' ').filter(Boolean).map(up).sort((a, b) => [...a].length - [...b].length || a.localeCompare(b, 'tr')), bonus: (b || '').split(' ').filter(Boolean).map(up) }; });
+function canMake(w, letters) { const c = {}; letters.forEach(x => c[x] = (c[x] || 0) + 1); for (const ch of w) { if (!c[ch]) return false; c[ch]--; } return true; }
+const KEY = 'cark_v1', S = load(KEY, {}) || {}; S.max = S.max || 0; S.found = S.found || {}; S.bonus = S.bonus || 0;
+const G = { li: DEMO ? 0 : Math.min(S.cur || 0, LEVELS.length - 1), order: [], found: [], hints: {}, nh: 0, path: [], drag: false, moved: false, done: false, bonusFound: [] };
+const wheel = $('wheel'), lines = $('lines');
+const lv = () => LEVELS[G.li];
+function layoutWheel() { wheel.querySelectorAll('.lt').forEach(e => e.remove()); G.order.forEach((li, k) => { const a = -Math.PI / 2 + k * Math.PI * 2 / 6, d = document.createElement('div'); d.className = 'lt'; d.dataset.i = li; d.textContent = lv().letters[li]; d.style.left = (50 + 34 * Math.cos(a)) + '%'; d.style.top = (50 + 34 * Math.sin(a)) + '%'; wheel.appendChild(d); }); paintPath(); }
+function letterEl(i) { return wheel.querySelector('.lt[data-i="' + i + '"]'); }
+function paintPath() { wheel.querySelectorAll('.lt').forEach(e => e.classList.toggle('on', G.path.includes(+e.dataset.i))); const pts = G.path.map(i => { const e = letterEl(i); return parseFloat(e.style.left) + ',' + parseFloat(e.style.top); }); lines.innerHTML = pts.length > 1 ? '<polyline points="' + pts.join(' ') + '"/>' : ''; const w = word(); $('cur').className = ''; $('cur').innerHTML = w ? '<span>' + w + '</span>' : ''; $('bSend').classList.toggle('dis', [...w].length < 3); }
+const word = () => G.path.map(i => lv().letters[i]).join('');
+function paintWords(newW) { const box = $('words'); box.innerHTML = ''; lv().words.forEach(w => { const d = document.createElement('div'), ok = G.found.includes(w); d.className = 'wd' + (ok ? ' ok' : '') + (w === newW ? ' new' : ''); d.dataset.w = w; const h = G.hints[w] || 0; [...w].forEach((ch, k) => { const i = document.createElement('i'); i.textContent = ch; if (!ok && k < h) i.className = 'hn'; i.style.animationDelay = (k * .06) + 's'; d.appendChild(i); }); box.appendChild(d); });
+  $('hLvl').textContent = lv().n + '/' + LEVELS.length; $('hFound').textContent = G.found.length + '/' + lv().words.length; $('hBonus').textContent = S.bonus; $('hN').textContent = G.nh;
+  $('bPrev').classList.toggle('dis', G.li === 0); $('bNext').classList.toggle('dis', G.li >= LEVELS.length - 1 || G.li >= S.max && !G.done); }
+function startLevel(i, keep) { G.li = clamp(i, 0, LEVELS.length - 1); G.order = RNG(newSeed()).shuffle([0, 1, 2, 3, 4, 5]); G.found = keep && S.found[G.li] ? S.found[G.li].slice() : []; G.hints = {}; G.nh = 0; G.path = []; G.done = G.found.length === lv().words.length; G.bonusFound = []; if (!DEMO) { S.cur = G.li; save(KEY, S); } OV.hide(); layoutWheel(); paintWords(); }
+function flash(cls) { const c = $('cur'); c.className = cls; setTimeout(() => { if (!G.path.length) { c.className = ''; c.innerHTML = ''; } }, 650); }
+function submit() {
+  const w = word(); G.path = []; paintPath(); if ([...w].length < 3) { if (w) { toast('En az 3 harf'); AU.bad(); } return; }
+  $('cur').innerHTML = '<span>' + w + '</span>';
+  if (lv().words.includes(w)) { if (G.found.includes(w)) { toast('Bunu zaten buldun'); flash('bad'); AU.click(); return; }
+    G.found.push(w); flash('good'); AU.combo(G.found.length % 5); vib(15); paintWords(w); const el = $('words').querySelector('[data-w="' + w + '"]'); if (el) FX.at(el, 18, null, { v: 3, s: 2.5 });
+    if (!DEMO) { S.found[G.li] = G.found.slice(); save(KEY, S); }
+    if (G.found.length === lv().words.length) win(); return; }
+  if (lv().bonus.includes(w)) { if (G.bonusFound.includes(w)) { toast('Bonus zaten bulundu'); flash('bad'); return; } G.bonusFound.push(w); if (!DEMO) { S.bonus++; save(KEY, S); } flash('bon'); AU.good(); toast('✨ Bonus kelime: ' + w); paintWords(); return; }
+  flash('bad'); AU.bad(); vib(30); shake($('cur')); toast('Listede yok: ' + w);
+}
+function win() {
+  G.done = true; const first = G.li >= S.max; if (!DEMO) { S.max = Math.max(S.max, G.li + 1); save(KEY, S); } paintWords(); AU.win(); vib([30, 60, 30, 60, 80]); FX.rain();
+  const stars = G.nh === 0 ? 3 : G.nh <= 2 ? 2 : 1;
+  stat('cark', o => { o.plays = (o.plays || 0) + 1; o.solved = (o.solved || 0) + 1; o.maxLevel = Math.max(o.maxLevel || 0, G.li + 1); o.bonus = S.bonus; if (stars === 3) o.perfect = (o.perfect || 0) + 1; });
+  if (DEMO) { setTimeout(() => startLevel((G.li + 1) % LEVELS.length), 1600); return; }
+  const last = G.li >= LEVELS.length - 1;
+  setTimeout(() => OV.show({ emoji: '🎡', title: last ? 'Tüm Seviyeler Bitti!' : 'Seviye ' + lv().n + ' Tamam!', sub: lv().words.length + ' kelimenin hepsini buldun' + (G.bonusFound.length ? ' + ' + G.bonusFound.length + ' bonus!' : '!'), stars, stats: [['KELİME', lv().words.length], ['BONUS', G.bonusFound.length], ['İPUCU', G.nh]],
+    buttons: last ? [{ t: '↻ Baştan Oyna', id: 'oRetry', fn: () => startLevel(0) }] : [{ t: 'Sonraki Seviye →', id: 'oNext', fn: () => startLevel(G.li + 1) }, { t: '↻ Tekrar Oyna', id: 'oRetry', fn: () => startLevel(G.li) }] }), 700);
+}
+function hint() { if (G.done) return; const w = lv().words.find(x => !G.found.includes(x) && (G.hints[x] || 0) < [...x].length - 1) || lv().words.find(x => !G.found.includes(x)); if (!w) return; G.hints[w] = Math.min([...w].length, (G.hints[w] || 0) + 1); G.nh++; AU.good(); paintWords(); if (G.hints[w] >= [...w].length) { G.path = []; } }
+function shuffle() { const r = RNG(newSeed()); let o; do { o = r.shuffle(G.order.slice()); } while (o.join() === G.order.join()); G.order = o; G.path = []; AU.slide(); layoutWheel(); }
+/* --- dokunma / sürükleme --- */
+function hit(x, y) { let best = -1, bd = 1e9; wheel.querySelectorAll('.lt').forEach(e => { const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, d = Math.hypot(cx - x, cy - y); if (d < r.width * .62 && d < bd) { bd = d; best = +e.dataset.i; } }); return best; }
+wheel.addEventListener('pointerdown', e => { if (DEMO || G.done || OV.open) return; const i = hit(e.clientX, e.clientY); if (i < 0) return; e.preventDefault(); try { wheel.setPointerCapture(e.pointerId); } catch (_) {}
+  G.drag = true; G.moved = false; G.downOn = i;
+  if (G.path.includes(i)) { if (G.path[G.path.length - 1] === i) G.tapRemove = true; else G.tapRemove = false; } else { G.tapRemove = false; G.path.push(i); AU.tap(G.path.length); vib(6); }
+  paintPath(); });
+wheel.addEventListener('pointermove', e => { if (!G.drag) return; const i = hit(e.clientX, e.clientY); if (i < 0) return; const n = G.path.length;
+  if (n >= 2 && G.path[n - 2] === i) { G.path.pop(); G.moved = true; AU.click(); paintPath(); return; }
+  if (!G.path.includes(i)) { G.path.push(i); G.moved = true; AU.tap(G.path.length); vib(6); paintPath(); } });
+const endDrag = () => { if (!G.drag) return; G.drag = false; if (G.moved && G.path.length >= 2) submit(); else if (G.tapRemove) { G.path.pop(); AU.click(); paintPath(); } };
+wheel.addEventListener('pointerup', endDrag); wheel.addEventListener('pointercancel', endDrag);
+$('bSend').addEventListener('click', () => { if (!DEMO) submit(); });
+$('bShuf').addEventListener('click', () => { if (!DEMO) shuffle(); }); $('bHint').addEventListener('click', () => { if (!DEMO) hint(); });
+$('bRe').addEventListener('click', () => { if (DEMO) return; AU.click(); if (!DEMO) { S.found[G.li] = []; save(KEY, S); } startLevel(G.li); });
+$('bPrev').addEventListener('click', () => { if (DEMO) return; AU.click(); startLevel(G.li - 1, true); });
+$('bNext').addEventListener('click', () => { if (DEMO) return; AU.click(); startLevel(G.li + 1, true); });
+addEventListener('keydown', e => { if (DEMO || OV.open) return; if (e.key === 'Enter') submit(); else if (e.key === 'Backspace') { G.path.pop(); paintPath(); } else if (e.key === ' ') { e.preventDefault(); shuffle(); } else if (e.key.length === 1) { const u = up(e.key), i = lv().letters.findIndex((c, k) => c === u && !G.path.includes(k)); if (i >= 0) { G.path.push(i); AU.tap(G.path.length); paintPath(); } } });
+/* --- demo: kelimeleri harf harf çizer --- */
+let dq = [];
+function demoStep() { if (G.done || OV.open) return 400; if (!dq.length) { const w = lv().words.find(x => !G.found.includes(x)); if (!w) return 400; const used = []; dq = [...w].map(ch => { const k = lv().letters.findIndex((c, j) => c === ch && !used.includes(j)); used.push(k); return k; }); dq.push(-1); G.path = []; }
+  const k = dq.shift(); if (k < 0) { submit(); return 900; } G.path.push(k); AU.tap(G.path.length); paintPath(); return 260; }
+startLevel(G.li, true);
+demoRun(demoStep, 300, 700);
+window.__game = { G, S, LEVELS, canMake, startLevel, submit, hint, shuffle, word, letterEl, setPath: p => { G.path = p.slice(); paintPath(); } };
+
+</script>
+</body>
+</html>
