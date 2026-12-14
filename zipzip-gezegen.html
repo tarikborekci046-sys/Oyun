@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script>/* perf: adaptive canvas resolution (only lowers DPR on slow devices) */(function(){var R=window.devicePixelRatio||1;if(R<=1.25)return;var cap=Math.min(R,2);try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return Math.min(R,cap);}});}catch(e){return;}var n=0,s=0,last=0,bad=0;function f(t){if(last&&!document.hidden){var d=t-last;if(d<250){s+=d;n++;}}last=t;if(n>=60){var a=s/n;n=s=0;if(a>23){if(++bad>=2){bad=0;cap=cap>1.5?1.5:1.25;try{dispatchEvent(new Event('resize'));}catch(e){}}}else bad=0;}if(cap>1.25)requestAnimationFrame(f);}requestAnimationFrame(f);document.addEventListener('visibilitychange',function(){last=0;n=s=0;});})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <!-- Google tag (gtag.js) -->
@@ -114,7 +115,7 @@ body[data-st=play] #side1{opacity:1}
   <div class="retry"><span>Tekrar dene</span></div>
   <div class="alt"><button class="sm" id="rMenu">MOD DEĞİŞTİR</button></div>
 </div>
-<a id="back" href="index.html" aria-label="OYUN ana sayfa">← OYUN</a>
+<a id="back" href="./" aria-label="OYUN ana sayfa">← OYUN</a>
 <button id="mute" aria-label="Ses">♪</button>
 
 <script>
