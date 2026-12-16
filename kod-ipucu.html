@@ -15,7 +15,7 @@
 <meta name="description" content="Kırmızı mı mavi mi? Kaptanın tek kelimelik ipucuyla takım kelimelerini bul.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Kod İpucu · OYUN</title>
+<title>Kod İpucu Oyna – Ücretsiz, İndirmeden | OyunPop</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -162,9 +162,25 @@ body[data-turn=r]{--tc:var(--red)}body[data-turn=b]{--tc:var(--blue)}
 .key .wc.lg,.small .wc.lg{font-size:clamp(8px,2.4vw,12px)}.key .wc.xl,.small .wc.xl{font-size:clamp(7px,2.1vw,11px)}
 
 </style>
+<!-- seo-pro -->
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://oyunpop.online/kod-ipucu.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Kod İpucu","url":"https://oyunpop.online/kod-ipucu.html","inLanguage":"tr","genre":"Grup","isAccessibleForFree":true,"applicationCategory":"Game","operatingSystem":"Web tarayıcısı","description":"Kırmızı mı mavi mi? Kaptanın tek kelimelik ipucuyla takım kelimelerini bul.","isPartOf":{"@type":"WebSite","name":"OYUN","url":"https://oyunpop.online/"}}</script>
+<style id="nasil-css">/* seo-pro: Nasıl oynanır */
+.nasil{box-sizing:border-box;font-family:"Trebuchet MS","Avenir Next",Helvetica,Arial,system-ui,sans-serif;text-align:left;color:#fff}
+.nasil summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font:800 12.5px/1.2 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.28);color:#fff;-webkit-tap-highlight-color:transparent}
+.nasil summary::-webkit-details-marker{display:none}
+.nasil summary::before{content:"📖"}
+.nasil summary::after{content:"▾";opacity:.8}
+.nasil[open] summary::after{content:"▴"}
+.nasil p{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:rgba(8,4,28,.78);border:1.5px solid rgba(255,255,255,.16);font:600 13.5px/1.6 "Trebuchet MS",system-ui,sans-serif;color:#f1eaff}
+.nasil h2{display:none}
+.nasil{width:100%;max-width:560px;margin:14px auto 6px;text-align:center;flex:none}
+.nasil p{text-align:left}
+</style>
 </head>
 <body data-s="menu">
-<a id="back" href="index.html" aria-label="Ana sayfaya dön">← OYUN</a>
+<a id="back" href="./" aria-label="Ana sayfaya dön">← OYUN</a>
 <button id="mute" aria-label="Sesi aç/kapat">♪</button>
 <button id="pause" aria-label="Duraklat">❚❚</button>
 <section class="scr on" id="menu"><div class="in">
@@ -173,7 +189,8 @@ body[data-turn=r]{--tc:var(--red)}body[data-turn=b]{--tc:var(--blue)}
   <div class="lbl">TUR SÜRESİ (TAKIM BAŞINA)</div><div class="seg" id="sTime"></div>
   <button class="btn big" id="bStart" data-primary>▶ MASAYI KUR</button>
   <div class="howto">Her takım bir <b>kaptan</b> seçer. Kaptanlar <b>🗝 Kaptan Anahtarı</b>na bakıp hangi kelimenin hangi takıma ait olduğunu görür. Sırası gelen kaptan <b>tek kelime + sayı</b> söyler (ör. “Deniz 2”). Takım kelimelere dokunur: ilk dokunuş seçer, ikinci dokunuş açar. Kendi rengin çıkarsa devam, rakip ya da tarafsız çıkarsa sıra geçer. <b>Kara kart</b> anında kaybettirir! Başlayan takımın 9, diğerinin 8 kelimesi vardır. <span id="deckInfo"></span></div>
-</div></section>
+</div><details class="nasil"><summary>Nasıl oynanır?</summary><h2>Nasıl oynanır?</h2><p>İki takım ve her takımın bir kaptanı olur. Kaptanlar Kaptan Anahtarı&#x27;na bakarak hangi kelimenin hangi takıma ait olduğunu görür. Sırası gelen kaptan tek kelimelik bir ipucu ve bir sayı söyler, örneğin “Deniz 2”. Takım kelimelere dokunur: ilk dokunuş seçer, ikinci dokunuş açar. Kendi rengini bulan takım devam eder; rakip ya da tarafsız kelime çıkarsa sıra geçer. Kara karta dokunan takım kaybeder.</p></details>
+</section>
 
 <section class="scr" id="play">
   <div class="ktop"><div class="cnt red" id="cR"><b>9</b><small>KIRMIZI</small></div><div class="turn" id="turn">KIRMIZI TAKIMIN SIRASI</div><div class="cnt blue" id="cB"><b>8</b><small>MAVİ</small></div></div>

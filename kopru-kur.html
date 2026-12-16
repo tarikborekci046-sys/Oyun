@@ -15,7 +15,7 @@
 <meta name="description" content="Adaları köprülerle bağla: her ada sayısı kadar köprü alsın, hepsi tek ağ olsun!">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Köprü Kur · OYUN</title>
+<title>Köprü Kur Oyna – Ücretsiz, İndirmeden | OyunPop</title>
 <style>
 :root{--bg:#06141a;--bg2:#0f4a5a;--ac:#4de0ff;--acd:#00232c}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -94,9 +94,25 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 .is{cursor:pointer}
 
 </style>
+<!-- seo-pro -->
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://oyunpop.online/kopru-kur.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Köprü Kur","url":"https://oyunpop.online/kopru-kur.html","inLanguage":"tr","genre":"Zekâ & Bulmaca","isAccessibleForFree":true,"applicationCategory":"Game","operatingSystem":"Web tarayıcısı","description":"Adaları köprülerle bağla: her ada sayısı kadar köprü alsın, hepsi tek ağ olsun!","isPartOf":{"@type":"WebSite","name":"OYUN","url":"https://oyunpop.online/"}}</script>
+<style id="nasil-css">/* seo-pro: Nasıl oynanır */
+.nasil{box-sizing:border-box;font-family:"Trebuchet MS","Avenir Next",Helvetica,Arial,system-ui,sans-serif;text-align:left;color:#fff}
+.nasil summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font:800 12.5px/1.2 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.28);color:#fff;-webkit-tap-highlight-color:transparent}
+.nasil summary::-webkit-details-marker{display:none}
+.nasil summary::before{content:"📖"}
+.nasil summary::after{content:"▾";opacity:.8}
+.nasil[open] summary::after{content:"▴"}
+.nasil p{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:rgba(8,4,28,.78);border:1.5px solid rgba(255,255,255,.16);font:600 13.5px/1.6 "Trebuchet MS",system-ui,sans-serif;color:#f1eaff}
+.nasil h2{display:none}
+.nasil{width:calc(100% - 24px);max-width:520px;margin:14px auto 24px;text-align:center}
+.nasil p{text-align:left}
+</style>
 </head>
 <body>
-<header class="hd"><a id="back" href="index.html" aria-label="Ana sayfaya dön">← OYUN</a><div class="ttl">KÖPRÜ <b>KUR</b></div><button class="ib" id="mute" aria-label="Sesi aç/kapat">♪</button></header>
+<header class="hd"><a id="back" href="./" aria-label="Ana sayfaya dön">← OYUN</a><div class="ttl">KÖPRÜ <b>KUR</b></div><button class="ib" id="mute" aria-label="Sesi aç/kapat">♪</button></header>
 <main id="app">
 <div class="seg" id="sLvl"></div>
 <div class="hud"><div class="chip hot"><small>SÜRE</small><b id="hTime">0:00</b></div><div class="chip"><small>KÖPRÜ</small><b id="hBr">0</b></div><div class="chip"><small>ADA</small><b id="hIs">0/0</b></div></div>
@@ -106,6 +122,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 <p class="tip" id="tip">İki adaya sırayla dokun ya da aradaki yola dokun: 1 köprü, 2 köprü, kaldır. Köprüler kesişemez, hepsi tek ağ olmalı.</p>
 
 </main>
+<details class="nasil"><summary>Nasıl oynanır?</summary><h2>Nasıl oynanır?</h2><p>İki adaya sırayla dokun ya da adalar arasındaki yola dokun: ilk dokunuş 1 köprü kurar, ikincisi 2 köprü yapar, üçüncüsü köprüyü kaldırır. Her ada üstündeki sayı kadar köprüye bağlı olmalı, köprüler kesişmemeli ve sonunda bütün adalar tek bir ağ oluşturmalıdır.</p></details>
+
 <div id="ov" role="dialog" aria-modal="true"><div class="ob"><div class="oe">🧩</div><h2></h2><p></p><div class="oex"></div><div class="ost"></div><div class="obtn"></div></div></div>
 <canvas id="fx"></canvas>
 <div id="toast"></div>

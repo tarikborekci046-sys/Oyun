@@ -15,7 +15,7 @@
 <meta name="description" content="Gerçek zamanlı kart yarışı: bir büyük ya da bir küçük kartı rakipten önce at!">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Hızlı Elden · OYUN</title>
+<title>Hızlı Elden Oyna – Ücretsiz, İndirmeden | OyunPop</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -168,9 +168,25 @@ body{--felt1:#8a1a3a;--felt2:#240410}
 .side{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;gap:8px}
 
 </style>
+<!-- seo-pro -->
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://oyunpop.online/hizli-elden.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Hızlı Elden","url":"https://oyunpop.online/hizli-elden.html","inLanguage":"tr","genre":"Kart","isAccessibleForFree":true,"applicationCategory":"Game","operatingSystem":"Web tarayıcısı","description":"Gerçek zamanlı kart yarışı: bir büyük ya da bir küçük kartı rakipten önce at!","isPartOf":{"@type":"WebSite","name":"OYUN","url":"https://oyunpop.online/"}}</script>
+<style id="nasil-css">/* seo-pro: Nasıl oynanır */
+.nasil{box-sizing:border-box;font-family:"Trebuchet MS","Avenir Next",Helvetica,Arial,system-ui,sans-serif;text-align:left;color:#fff}
+.nasil summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font:800 12.5px/1.2 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.34);border:1.5px solid rgba(255,255,255,.28);color:#fff;-webkit-tap-highlight-color:transparent}
+.nasil summary::-webkit-details-marker{display:none}
+.nasil summary::before{content:"📖"}
+.nasil summary::after{content:"▾";opacity:.8}
+.nasil[open] summary::after{content:"▴"}
+.nasil p{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:rgba(8,4,28,.78);border:1.5px solid rgba(255,255,255,.16);font:600 13.5px/1.6 "Trebuchet MS",system-ui,sans-serif;color:#f1eaff}
+.nasil h2{display:none}
+.nasil{width:100%;max-width:560px;margin:14px auto 6px;text-align:center;flex:none}
+.nasil p{text-align:left}
+</style>
 </head>
 <body data-s="menu">
-<a id="back" href="index.html" aria-label="Ana sayfaya dön">← OYUN</a>
+<a id="back" href="./" aria-label="Ana sayfaya dön">← OYUN</a>
 <button id="mute" aria-label="Sesi aç/kapat">♪</button>
 <section class="scr on" id="menu"><div class="in">
   <div class="title">HIZLI<b>ELDEN</b></div>
@@ -179,7 +195,8 @@ body{--felt1:#8a1a3a;--felt2:#240410}
   <button class="btn big" id="bStart">▶ OYNA</button>
   <p class="sub" id="mBest"></p>
   <div class="howto">Elindeki 4 karttan birine dokun: ortadaki yığınlardan birine <b>±1</b> uyuyorsa (A, K ve 2 ile bağlanır) uçar gider ve yerine yenisi gelir. Hızlı art arda atışlar <b>SERİ</b> puanı verir. İkiniz de takılırsanız <b>YENİLE</b>’ye bas. Elini ve desteni ilk bitiren kazanır!</div>
-</div></section>
+</div><details class="nasil"><summary>Nasıl oynanır?</summary><h2>Nasıl oynanır?</h2><p>Gerçek zamanlı bir kart yarışı. Elindeki 4 karttan birine dokun; kart, ortadaki yığınlardan birinin bir büyüğü ya da bir küçüğüyse oraya gider ve yerine yenisi gelir. As, Papaz ve 2 birbirine bağlanır. Hızlı art arda atışlar seri puanı verir. Elini ve desteni rakipten önce bitiren kazanır.</p></details>
+</section>
 <div id="game">
   <div class="side"><div class="stack"><div class="who"><div class="av">🤖</div>RAKİP</div></div><div class="row4" id="aiRow"></div><div class="stack"><span class="pill" id="aiN">20</span></div></div>
   <div class="ctr"><div id="streak"></div><div class="piles"><div class="pile" id="p0"></div><div class="pile" id="p1"></div></div><button class="tbtn" id="bRe">⟳ YENİLE</button><div class="hud"><span class="pill">PUAN <b id="hSc">0</b></span><span class="pill" id="hBest">EN İYİ 0</span></div></div>
